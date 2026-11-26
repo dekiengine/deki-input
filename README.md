@@ -30,7 +30,7 @@ is `key == Keys::A` with `character == 'A'`. Use `key` for controls and
 `character` for text.
 
 Drivers report through this package: `deki-sdl3-integration` for a desktop
-keyboard and mouse, `deki-lovyangfx-integration` for a touch panel, and this
+keyboard and mouse, `deki-display` for a touch panel, and this
 package's own for a keyboard or trackball wired to a board (below).
 
 ## Sticks
