@@ -85,7 +85,7 @@ public:
     }
     bool IsKeyPressed(uint32_t) const override { return false; }
 
-    void Send(int32_t x, int32_t y, bool down, bool move, bool up)
+    void Send(int32_t x, int32_t y, bool down, [[maybe_unused]] bool move, bool up)
     {
         m_X = x;
         m_Y = y;
@@ -100,7 +100,6 @@ public:
         event.x = x;
         event.y = y;
         event.pressed = down;
-        (void)move;
         m_Callback(event);
     }
 

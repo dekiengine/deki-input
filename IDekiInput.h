@@ -77,11 +77,8 @@ public:
     /// Where analog stick `stick` points (0 the left, 1 the right): x and y
     /// each from -1 to 1, right and up positive, about 0 at rest. False when
     /// this driver has no such stick, as by default.
-    virtual bool GetStick(int stick, float* x, float* y) const
+    virtual bool GetStick([[maybe_unused]] int stick, [[maybe_unused]] float* x, [[maybe_unused]] float* y) const
     {
-        (void)stick;
-        (void)x;
-        (void)y;
         return false;
     }
 };

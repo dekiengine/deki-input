@@ -34,7 +34,7 @@ extern "C"
 {
     // Makes sure the deki-input package is loaded and its components are
     // registered.
-    DEKI_INPUT_API int DekiInputEnsureRegistered(void)
+    DEKI_INPUT_API int DekiInputEnsureRegistered()
     {
         if (s_InputRegistered)
         {
@@ -61,12 +61,12 @@ extern "C"
 extern "C"
 {
 #ifndef DEKI_PLUGIN_EXPORTS
-    DEKI_PLUGIN_API const char* DekiPluginGetName(void)
+    DEKI_PLUGIN_API const char* DekiPluginGetName()
     {
         return "Deki Input Package";
     }
 
-    DEKI_PLUGIN_API const char* DekiPluginGetVersion(void)
+    DEKI_PLUGIN_API const char* DekiPluginGetVersion()
     {
 #ifdef DEKI_PACKAGE_VERSION
         return DEKI_PACKAGE_VERSION;
@@ -75,18 +75,18 @@ extern "C"
 #endif
     }
 
-    DEKI_PLUGIN_API int DekiPluginInit(void)
+    DEKI_PLUGIN_API int DekiPluginInit()
     {
         return 0;
     }
 
-    DEKI_PLUGIN_API void DekiPluginShutdown(void)
+    DEKI_PLUGIN_API void DekiPluginShutdown()
     {
         DekiInputShutdownSystem();
         s_InputRegistered = false;
     }
 
-    DEKI_PLUGIN_API int DekiPluginGetComponentCount(void)
+    DEKI_PLUGIN_API int DekiPluginGetComponentCount()
     {
         return ::DekiInputGetAutoComponentCount();
     }
@@ -96,7 +96,7 @@ extern "C"
         return ::DekiInputGetAutoComponentMeta(index);
     }
 
-    DEKI_PLUGIN_API void DekiPluginRegisterComponents(void)
+    DEKI_PLUGIN_API void DekiPluginRegisterComponents()
     {
         DekiInputEnsureRegistered();
     }
@@ -108,7 +108,7 @@ extern "C"
         DekiInput::DekiInput::BeginSession();
     }
 
-    DEKI_PLUGIN_API void DekiPluginOnPlayModeStop(void)
+    DEKI_PLUGIN_API void DekiPluginOnPlayModeStop()
     {
         DekiInput::DekiInput::EndSession();
     }
@@ -119,7 +119,7 @@ extern "C"
     // Package-specific feature API
     // =============================================================================
 
-    DEKI_INPUT_API const char* DekiInputGetName(void)
+    DEKI_INPUT_API const char* DekiInputGetName()
     {
         return "Input";
     }
