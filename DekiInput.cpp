@@ -10,6 +10,7 @@ std::vector<InputEventCallback> DekiInput::s_GlobalCallbacks;
 bool DekiInput::s_Initialized = false;
 bool DekiInput::s_ShouldExit = false;
 bool DekiInput::s_InSession = false;
+int DekiInput::s_TextInputWanted = 0;
 std::set<std::string> DekiInput::s_HostInputs;
 std::set<size_t> DekiInput::s_SessionCallbacks;
 
@@ -82,6 +83,8 @@ void DekiInput::EndSession()
         return;
     }
     s_InSession = false;
+    // A text box the game left focused asks no more once the game is gone.
+    s_TextInputWanted = 0;
     const std::set<size_t> callbacks = s_SessionCallbacks;
     for (size_t id : callbacks)
     {
@@ -122,6 +125,7 @@ void DekiInput::Shutdown()
     s_GlobalCallbacks.clear();
     s_Initialized = false;
     s_ShouldExit = false;
+    s_TextInputWanted = 0;
 
     DEKI_LOG_INTERNAL("DekiInput shutdown");
 }
@@ -283,6 +287,18 @@ bool DekiInput::ShouldExit()
 void DekiInput::SetShouldExit(bool exit)
 {
     s_ShouldExit = exit;
+}
+
+void DekiInput::WantTextInput(bool want)
+{
+    if (want)
+    {
+        ++s_TextInputWanted;
+    }
+    else if (s_TextInputWanted > 0)
+    {
+        --s_TextInputWanted;
+    }
 }
 
 std::vector<std::string> DekiInput::GetActiveInputs()

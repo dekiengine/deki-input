@@ -8,6 +8,14 @@ breaking change bumps the minor across the editor, the engine and every
 package together, so a package with no changes of its own is still released
 alongside one that has them.
 
+## Unreleased
+
+### Added
+- **A text box can ask for typed text** (`DekiInput::WantTextInput`,
+  `WantsTextInput`). While anything asks, a desktop input source turns the
+  system's typing on, so KeyDown events carry the typed character. Asks are
+  counted, and a game that stops in the editor stops asking.
+
 ## 0.60.0
 
 ### Changed

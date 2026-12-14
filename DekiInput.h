@@ -27,6 +27,7 @@ private:
     // BeginSession .. EndSession: the sources there were at its start, and
     // the callbacks registered since.
     static bool s_InSession;
+    static int s_TextInputWanted;
     static std::set<std::string> s_HostInputs;
     static std::set<size_t> s_SessionCallbacks;
 
@@ -94,6 +95,18 @@ public:
     static void SetShouldExit(bool exit);
 
     static bool IsInitialized() { return s_Initialized; }
+
+    /// Asks the input sources for typed text (true) or stops asking (false):
+    /// a text box calls it with true when it gets the focus and with false
+    /// when it loses it. Each true needs its false. While anything asks, a
+    /// desktop source turns the system's text typing on, so KeyDown events
+    /// carry the typed character (capitals, accents, an input method's
+    /// Japanese, Chinese or Korean) and not only the key. Off otherwise, so
+    /// keys a game plays with never go to an input method.
+    static void WantTextInput(bool want);
+
+    /// True while anything has asked for typed text with WantTextInput.
+    static bool WantsTextInput() { return s_TextInputWanted > 0; }
 
     /// The names of all active input sources.
     static std::vector<std::string> GetActiveInputs();

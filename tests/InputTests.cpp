@@ -373,3 +373,30 @@ TEST(InputSticks, TheStickPushedFurthestIsTheOneRead)
     EXPECT_FALSE(DekiInput::DekiInput::GetStick(1, &x, &y)) << "neither has a right stick";
     DekiInput::DekiInput::Shutdown();
 }
+
+TEST(InputTextTyping, AsksAreCountedUntilEachIsTakenBack)
+{
+    // Focus moving between two text boxes: the new one asks before the old one
+    // stops, and typing must stay on through it.
+    EXPECT_FALSE(DekiInput::DekiInput::WantsTextInput());
+    DekiInput::DekiInput::WantTextInput(true);
+    DekiInput::DekiInput::WantTextInput(true);
+    DekiInput::DekiInput::WantTextInput(false);
+    EXPECT_TRUE(DekiInput::DekiInput::WantsTextInput());
+    DekiInput::DekiInput::WantTextInput(false);
+    EXPECT_FALSE(DekiInput::DekiInput::WantsTextInput());
+    // One false too many does not leave a debt the next ask has to pay.
+    DekiInput::DekiInput::WantTextInput(false);
+    DekiInput::DekiInput::WantTextInput(true);
+    EXPECT_TRUE(DekiInput::DekiInput::WantsTextInput());
+    DekiInput::DekiInput::WantTextInput(false);
+}
+
+TEST(InputTextTyping, AGameThatEndsStopsAsking)
+{
+    // A text box left focused when Play stops never says false.
+    DekiInput::DekiInput::BeginSession();
+    DekiInput::DekiInput::WantTextInput(true);
+    DekiInput::DekiInput::EndSession();
+    EXPECT_FALSE(DekiInput::DekiInput::WantsTextInput());
+}
