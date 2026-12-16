@@ -46,6 +46,10 @@ public:
     bool DispatchPointer(int32_t screenX, int32_t screenY, bool down, bool move, bool up) override;
     /// Feeds a host's analog stick, read back through DekiInput::GetStick.
     void DispatchStick(int stick, float x, float y) override;
+    /// Sends what the host's keyboard typed, or its clipboard held, as a
+    /// KeyDown per character.
+    void DispatchText(const char* utf8, bool pasted) override;
+    bool WantsText() const override;
 
     bool IsInitialized() const override { return m_Initialized; }
 

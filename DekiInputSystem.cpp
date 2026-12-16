@@ -11,6 +11,7 @@
 #include "deki-rendering/CameraComponent.h"
 #endif
 #include "DekiInput.h"  // this package's own
+#include "TypedText.h"
 #include <deki/providers/IRenderSystem.h>
 
 #include <map>
@@ -53,6 +54,22 @@ public:
             event.key = key;
             event.pressed = down;
             m_Callback(event);
+        }
+    }
+
+    void SendText(const char* utf8, bool pasted)
+    {
+        if (!utf8 || !m_Callback)
+        {
+            return;
+        }
+        if (pasted)
+        {
+            TypedText::SendPasted(utf8, 0, m_Callback);
+        }
+        else
+        {
+            TypedText::SendTyped(utf8, 0, m_Callback);
         }
     }
 
@@ -198,7 +215,10 @@ void DekiInputSystem::Update()
     DekiInput::Update();
 }
 
-void DekiInputSystem::DispatchKey(uint32_t key, bool down)
+namespace
+{
+
+InjectedKeyboard* TheInjectedKeyboard()
 {
     auto* driver = DekiInput::GetInput(kInjectedKeyboardName);
     if (!driver)
@@ -208,13 +228,31 @@ void DekiInputSystem::DispatchKey(uint32_t key, bool down)
         // on DekiInput::Shutdown (looked up by name each call, never cached).
         DekiInput::SetInput(std::make_unique<InjectedKeyboard>(), kInjectedKeyboardName);
         driver = DekiInput::GetInput(kInjectedKeyboardName);
-        if (!driver)
-        {
-            return;
-        }
     }
+    return static_cast<InjectedKeyboard*>(driver);
+}
 
-    static_cast<InjectedKeyboard*>(driver)->SetKey(key, down);
+}  // namespace
+
+void DekiInputSystem::DispatchKey(uint32_t key, bool down)
+{
+    if (InjectedKeyboard* keyboard = TheInjectedKeyboard())
+    {
+        keyboard->SetKey(key, down);
+    }
+}
+
+void DekiInputSystem::DispatchText(const char* utf8, bool pasted)
+{
+    if (InjectedKeyboard* keyboard = TheInjectedKeyboard())
+    {
+        keyboard->SendText(utf8, pasted);
+    }
+}
+
+bool DekiInputSystem::WantsText() const
+{
+    return DekiInput::WantsTextInput();
 }
 
 bool DekiInputSystem::DispatchPointer(int32_t screenX, int32_t screenY, bool down, bool move, bool up)

@@ -12,6 +12,7 @@
 
 #include <InputCollider.h>
 #include <InputDispatch.h>
+#include <TypedText.h>
 
 #include <deki/Object.h>
 
@@ -399,4 +400,32 @@ TEST(InputTextTyping, AGameThatEndsStopsAsking)
     DekiInput::DekiInput::WantTextInput(true);
     DekiInput::DekiInput::EndSession();
     EXPECT_FALSE(DekiInput::DekiInput::WantsTextInput());
+}
+
+TEST(InputTextTyping, TypedTextCarriesItsKeyAndCharacter)
+{
+    std::vector<InputEvent> events;
+    const auto keep = [&](const InputEvent& event) { events.push_back(event); };
+    // A, then a lone continuation byte that gives nothing, then \xC3\xB1.
+    TypedText::SendTyped("A\x80\xC3\xB1\n", 5, keep);
+    ASSERT_EQ(events.size(), 2u);
+    EXPECT_EQ(events[0].type, InputEventType::KeyDown);
+    EXPECT_EQ(events[0].key, Keys::A);
+    EXPECT_EQ(events[0].character, uint32_t('A'));
+    EXPECT_EQ(events[0].timestamp, 5u);
+    EXPECT_EQ(events[1].key, 0u);
+    EXPECT_EQ(events[1].character, 0xF1u);
+}
+
+TEST(InputTextTyping, PastedTextHasNoKeys)
+{
+    std::string text;
+    TypedText::SendPasted("a b\tc\r\nd\re\n\nf\x1B", 0,
+                          [&](const InputEvent& event)
+                          {
+                              EXPECT_EQ(event.key, 0u) << "a pasted space must not press Space";
+                              EXPECT_LT(event.character, 128u);
+                              text += static_cast<char>(event.character);
+                          });
+    EXPECT_EQ(text, "a b c\nd\ne\n\nf");
 }

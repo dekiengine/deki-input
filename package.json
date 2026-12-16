@@ -1,7 +1,7 @@
 {
   "id": "deki-input",
   "displayName": "Input",
-  "minEngine": "0.40.0",
+  "minEngine": "0.70.0",
   "tags": [
     "transform_2d"
   ],
