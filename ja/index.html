@@ -84,7 +84,7 @@ window.addEventListener('load', function () {
  <tbody>
  <tr id="projectrow">
   <td id="projectalign">
-   <div id="projectname">deki-input<span id="projectnumber">&#160;0.60.0</span>
+   <div id="projectname">deki-input<span id="projectnumber">&#160;0.60.1</span>
    </div>
    <div id="projectbrief">Deki パッケージリファレンス</div>
   </td>
@@ -142,7 +142,7 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('index.html',''
 <img src="deki-input.png" alt=""/>
 </div>
     <p>入力のディスパッチと衝突判定。ポインター / タッチ / キーのイベントを、それを必要とするコンポーネントに送り、アナログスティックの向きを読み取ります。</p>
-<p>リポジトリ: <a href="https://github.com/dekiengine/deki-input">github.com/dekiengine/deki-input</a> · 最新リリース: 0.60.0 · エンジン 0.40.0 以降が必要</p>
+<p>リポジトリ: <a href="https://github.com/dekiengine/deki-input">github.com/dekiengine/deki-input</a> · 最新リリース: 0.60.1 · エンジン 0.40.0 以降が必要</p>
 <p><span class="tt">DekiEditor --packages-add deki-input &lt;project&gt;</span> か、パッケージマネージャーからインストールします。エンジン自身のコンポーネントと C++ API は <a href="https://dekiengine.github.io/docs/ja/">Deki のドキュメント</a>にあります。</p>
 <p>エディターでは <b>Input</b> と表示されます。</p>
 <h1 class="doxsection"><a class="anchor" id="components"></a>
@@ -242,42 +242,22 @@ TrackballComponent</h2>
 変更履歴</h1>
 <p>変更履歴は英語です。</p>
 <h2 class="doxsection"><a class="anchor" id="autotoc_md0"></a>
-0.60.0</h2>
+0.60.1</h2>
 <h2 class="doxsection"><a class="anchor" id="autotoc_md1"></a>
+Added</h2>
+<ul>
+<li><b>A text box can ask for typed text</b> (<span class="tt">DekiInput::WantTextInput</span>, <span class="tt">WantsTextInput</span>). While anything asks, a desktop input source turns the system's typing on, so KeyDown events carry the typed character. Asks are counted, and a game that stops in the editor stops asking.</li>
+</ul>
+<h2 class="doxsection"><a class="anchor" id="autotoc_md2"></a>
+0.60.0</h2>
+<h2 class="doxsection"><a class="anchor" id="autotoc_md3"></a>
 Changed</h2>
 <ul>
 <li>Code moved off C idioms, with no change in behaviour: <span class="tt">[[maybe_unused]]</span> in place of <span class="tt">(void)x</span>, <span class="tt">()</span> in place of <span class="tt">(void)</span> in parameter lists.</li>
 </ul>
-<h2 class="doxsection"><a class="anchor" id="autotoc_md2"></a>
-0.40.0</h2>
-<h2 class="doxsection"><a class="anchor" id="autotoc_md3"></a>
-Changed</h2>
-<ul>
-<li><span class="tt">minEngine</span> 0.40.0: built against engine 0.40.0. A build of this package from before does not load and is rebuilt.</li>
-</ul>
-<h2 class="doxsection"><a class="anchor" id="autotoc_md4"></a>
-Added</h2>
-<ul>
-<li><b>Sticks.</b> <span class="tt">DekiInput::GetStick(stick, &amp;x, &amp;y)</span> says where an analog stick points (0 the left, 1 the right): x and y from -1 to 1, right and up positive, from the input source that has it pushed furthest. A driver reports its sticks with <span class="tt">IDekiInput::GetStick</span>, which reports none by default, so drivers without sticks need no change; a host feeds one through <span class="tt">IInputSystem::DispatchStick</span>. Sticks still send the arrow keys too, for games that only read keys.</li>
-<li><span class="tt">DekiInput::RemoveInput(name)</span>, which shuts down and removes one input source.</li>
-<li><span class="tt">DekiInput::BeginSession</span> and <span class="tt">EndSession</span>. Everything registered after a session begins, sources and event callbacks, is removed when it ends. The editor brackets Play mode with them, so what a game adds goes when it stops.</li>
-<li><span class="tt">Trackball::TakeRoll</span>: how far the ball rolled since the last call, in either mode, so a game can steer with it while it moves the pointer. <span class="tt">Trackball::Find()</span> gets the one a TrackballComponent set up.</li>
-<li><b>Report Held Keys</b> on the I2C Keyboard: the LilyGO T-Deck's keyboard hands over its key matrix, so a key is down for as long as it is held and comes up when it is let go, as a desktop keyboard's does. Off by default: it needs keyboard firmware with the matrix mode (register 0x03).</li>
-<li><span class="tt">DispatchPointer</span> (<span class="tt">Deki::IInputSystem</span>): a host's pointer, in the game screen's pixels, sent as an input event from a source named "Injected pointer".</li>
-</ul>
-<h2 class="doxsection"><a class="anchor" id="autotoc_md5"></a>
-Fixed</h2>
-<ul>
-<li><b>A component that never started no longer silences every collider.</b> Callback ids from <span class="tt">RegisterEventCallback</span> are counted from 1, and <span class="tt">UnregisterEventCallback(0)</span> removes nothing. Ids were positions from 0, and 0 was the input system's own callback, the one that sends pointer events to Input Colliders: a component keeping its id in a member that starts at 0, destroyed before <span class="tt">Start</span> (the editor does that each time it loads a scene to edit), removed it, and no collider got a tap until the editor was restarted.</li>
-<li>Stopping the game and rebuilding no longer crashes the next run in <span class="tt">IsKeyPressed</span>. An input source the game added stayed registered after Play, and the rebuild unloaded its code.</li>
-<li>In the editor, pointer events from an input source reach colliders. They were dropped because the editor runs games without <span class="tt">Engine::Initialize</span>.</li>
-<li>A click in the editor's Play view is an input event, as a touch is on a device: <span class="tt">RegisterEventCallback</span> listeners hear <span class="tt">MouseButtonDown</span>. It used to go to the colliders only.</li>
-<li>A <span class="tt">TouchDown</span>, <span class="tt">TouchMove</span> or <span class="tt">TouchUp</span> event reaches colliders as the matching Mouse event. No driver in the engine sends them (touch panels send Mouse events, as <span class="tt">IDekiInput.h</span> now says), but one of your own may.</li>
-<li><span class="tt">UnregisterEventCallback</span>'s comment named an <span class="tt">OnDestroy</span> that components do not have; a listener stops in its destructor.</li>
-</ul>
 <p>それ以前のリリース: <a href="https://github.com/dekiengine/deki-input/blob/master/CHANGELOG.md">CHANGELOG.md</a></p>
 <hr  />
-<p>パッケージのリフレクションデータから生成しています (エンジン 0.60.0)。プロパティ名はシーンファイルで使われるキーです。名前を変えても別名が残ります (<a href="https://github.com/dekiengine/deki-editor/blob/master/COMPATIBILITY.md">互換性</a>)。 </p>
+<p>パッケージのリフレクションデータから生成しています (エンジン 0.60.1)。プロパティ名はシーンファイルで使われるキーです。名前を変えても別名が残ります (<a href="https://github.com/dekiengine/deki-editor/blob/master/COMPATIBILITY.md">互換性</a>)。 </p>
 </div></div><!-- PageDoc -->
 <a href="doxygen_crawl.html"></a>
 </div><!-- contents -->
