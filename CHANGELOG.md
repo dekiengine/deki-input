@@ -11,13 +11,17 @@ alongside one that has them.
 ## Unreleased
 
 ### Added
+- **Text from a desktop's clipboard** (`TypedText.h`): an input source sends
+  pasted text as a KeyDown per character, with no key, so a pasted space or
+  line end never acts as Space or Enter.
+
+## 0.60.1
+
+### Added
 - **A text box can ask for typed text** (`DekiInput::WantTextInput`,
   `WantsTextInput`). While anything asks, a desktop input source turns the
   system's typing on, so KeyDown events carry the typed character. Asks are
   counted, and a game that stops in the editor stops asking.
-- **Text from a desktop's clipboard** (`TypedText.h`): an input source sends
-  pasted text as a KeyDown per character, with no key, so a pasted space or
-  line end never acts as Space or Enter.
 
 ## 0.60.0
 
