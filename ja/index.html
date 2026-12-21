@@ -84,7 +84,7 @@ window.addEventListener('load', function () {
  <tbody>
  <tr id="projectrow">
   <td id="projectalign">
-   <div id="projectname">deki-input<span id="projectnumber">&#160;0.60.1</span>
+   <div id="projectname">deki-input<span id="projectnumber">&#160;0.70.0</span>
    </div>
    <div id="projectbrief">Deki パッケージリファレンス</div>
   </td>
@@ -142,7 +142,7 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('index.html',''
 <img src="deki-input.png" alt=""/>
 </div>
     <p>入力のディスパッチと衝突判定。ポインター / タッチ / キーのイベントを、それを必要とするコンポーネントに送り、アナログスティックの向きを読み取ります。</p>
-<p>リポジトリ: <a href="https://github.com/dekiengine/deki-input">github.com/dekiengine/deki-input</a> · 最新リリース: 0.60.1 · エンジン 0.40.0 以降が必要</p>
+<p>リポジトリ: <a href="https://github.com/dekiengine/deki-input">github.com/dekiengine/deki-input</a> · 最新リリース: 0.70.0 · エンジン 0.70.0 以降が必要</p>
 <p><span class="tt">DekiEditor --packages-add deki-input &lt;project&gt;</span> か、パッケージマネージャーからインストールします。エンジン自身のコンポーネントと C++ API は <a href="https://dekiengine.github.io/docs/ja/">Deki のドキュメント</a>にあります。</p>
 <p>エディターでは <b>Input</b> と表示されます。</p>
 <h1 class="doxsection"><a class="anchor" id="components"></a>
@@ -242,22 +242,22 @@ TrackballComponent</h2>
 変更履歴</h1>
 <p>変更履歴は英語です。</p>
 <h2 class="doxsection"><a class="anchor" id="autotoc_md0"></a>
-0.60.1</h2>
+0.70.0</h2>
 <h2 class="doxsection"><a class="anchor" id="autotoc_md1"></a>
+Added</h2>
+<ul>
+<li><b>Text from a desktop's clipboard</b> (<span class="tt">TypedText.h</span>): an input source sends pasted text as a KeyDown per character, with no key, so a pasted space or line end never acts as Space or Enter.</li>
+</ul>
+<h2 class="doxsection"><a class="anchor" id="autotoc_md2"></a>
+0.60.1</h2>
+<h2 class="doxsection"><a class="anchor" id="autotoc_md3"></a>
 Added</h2>
 <ul>
 <li><b>A text box can ask for typed text</b> (<span class="tt">DekiInput::WantTextInput</span>, <span class="tt">WantsTextInput</span>). While anything asks, a desktop input source turns the system's typing on, so KeyDown events carry the typed character. Asks are counted, and a game that stops in the editor stops asking.</li>
 </ul>
-<h2 class="doxsection"><a class="anchor" id="autotoc_md2"></a>
-0.60.0</h2>
-<h2 class="doxsection"><a class="anchor" id="autotoc_md3"></a>
-Changed</h2>
-<ul>
-<li>Code moved off C idioms, with no change in behaviour: <span class="tt">[[maybe_unused]]</span> in place of <span class="tt">(void)x</span>, <span class="tt">()</span> in place of <span class="tt">(void)</span> in parameter lists.</li>
-</ul>
 <p>それ以前のリリース: <a href="https://github.com/dekiengine/deki-input/blob/master/CHANGELOG.md">CHANGELOG.md</a></p>
 <hr  />
-<p>パッケージのリフレクションデータから生成しています (エンジン 0.60.1)。プロパティ名はシーンファイルで使われるキーです。名前を変えても別名が残ります (<a href="https://github.com/dekiengine/deki-editor/blob/master/COMPATIBILITY.md">互換性</a>)。 </p>
+<p>パッケージのリフレクションデータから生成しています (エンジン 0.70.0)。プロパティ名はシーンファイルで使われるキーです。名前を変えても別名が残ります (<a href="https://github.com/dekiengine/deki-editor/blob/master/COMPATIBILITY.md">互換性</a>)。 </p>
 </div></div><!-- PageDoc -->
 <a href="doxygen_crawl.html"></a>
 </div><!-- contents -->

@@ -84,7 +84,7 @@ window.addEventListener('load', function () {
  <tbody>
  <tr id="projectrow">
   <td id="projectalign">
-   <div id="projectname">deki-input<span id="projectnumber">&#160;0.60.1</span>
+   <div id="projectname">deki-input<span id="projectnumber">&#160;0.70.0</span>
    </div>
    <div id="projectbrief">Deki 패키지 레퍼런스</div>
   </td>
@@ -142,7 +142,7 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('index.html',''
 <img src="deki-input.png" alt=""/>
 </div>
     <p>입력 디스패치와 충돌 감지. 포인터 / 터치 / 키 이벤트를 관심 있는 컴포넌트에 전달하고, 아날로그 스틱이 가리키는 방향을 읽습니다.</p>
-<p>저장소: <a href="https://github.com/dekiengine/deki-input">github.com/dekiengine/deki-input</a> · 최신 릴리스: 0.60.1 · 엔진 0.40.0 이상 필요</p>
+<p>저장소: <a href="https://github.com/dekiengine/deki-input">github.com/dekiengine/deki-input</a> · 최신 릴리스: 0.70.0 · 엔진 0.70.0 이상 필요</p>
 <p><span class="tt">DekiEditor --packages-add deki-input &lt;project&gt;</span> 또는 패키지 관리자로 설치합니다. 엔진 자체의 컴포넌트와 C++ API는 <a href="https://dekiengine.github.io/docs/ko/">Deki 문서</a>에 있습니다.</p>
 <p>에디터에는 <b>Input</b>(으)로 표시됩니다.</p>
 <h1 class="doxsection"><a class="anchor" id="components"></a>
@@ -242,22 +242,22 @@ TrackballComponent</h2>
 변경 내역</h1>
 <p>변경 내역은 영어로 되어 있습니다.</p>
 <h2 class="doxsection"><a class="anchor" id="autotoc_md0"></a>
-0.60.1</h2>
+0.70.0</h2>
 <h2 class="doxsection"><a class="anchor" id="autotoc_md1"></a>
+Added</h2>
+<ul>
+<li><b>Text from a desktop's clipboard</b> (<span class="tt">TypedText.h</span>): an input source sends pasted text as a KeyDown per character, with no key, so a pasted space or line end never acts as Space or Enter.</li>
+</ul>
+<h2 class="doxsection"><a class="anchor" id="autotoc_md2"></a>
+0.60.1</h2>
+<h2 class="doxsection"><a class="anchor" id="autotoc_md3"></a>
 Added</h2>
 <ul>
 <li><b>A text box can ask for typed text</b> (<span class="tt">DekiInput::WantTextInput</span>, <span class="tt">WantsTextInput</span>). While anything asks, a desktop input source turns the system's typing on, so KeyDown events carry the typed character. Asks are counted, and a game that stops in the editor stops asking.</li>
 </ul>
-<h2 class="doxsection"><a class="anchor" id="autotoc_md2"></a>
-0.60.0</h2>
-<h2 class="doxsection"><a class="anchor" id="autotoc_md3"></a>
-Changed</h2>
-<ul>
-<li>Code moved off C idioms, with no change in behaviour: <span class="tt">[[maybe_unused]]</span> in place of <span class="tt">(void)x</span>, <span class="tt">()</span> in place of <span class="tt">(void)</span> in parameter lists.</li>
-</ul>
 <p>이전 릴리스: <a href="https://github.com/dekiengine/deki-input/blob/master/CHANGELOG.md">CHANGELOG.md</a></p>
 <hr  />
-<p>패키지의 리플렉션 데이터에서 생성했습니다(엔진 0.60.1). 속성 이름은 씬 파일에서 쓰는 키입니다. 이름을 바꿔도 별칭이 유지됩니다(<a href="https://github.com/dekiengine/deki-editor/blob/master/COMPATIBILITY.md">호환성</a>). </p>
+<p>패키지의 리플렉션 데이터에서 생성했습니다(엔진 0.70.0). 속성 이름은 씬 파일에서 쓰는 키입니다. 이름을 바꿔도 별칭이 유지됩니다(<a href="https://github.com/dekiengine/deki-editor/blob/master/COMPATIBILITY.md">호환성</a>). </p>
 </div></div><!-- PageDoc -->
 <a href="doxygen_crawl.html"></a>
 </div><!-- contents -->

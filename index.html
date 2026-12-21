@@ -83,7 +83,7 @@ window.addEventListener('load', function () {
  <tbody>
  <tr id="projectrow">
   <td id="projectalign">
-   <div id="projectname">deki-input<span id="projectnumber">&#160;0.60.1</span>
+   <div id="projectname">deki-input<span id="projectnumber">&#160;0.70.0</span>
    </div>
    <div id="projectbrief">Deki package reference</div>
   </td>
@@ -141,7 +141,7 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('index.html',''
 <img src="deki-input.png" alt=""/>
 </div>
     <p>Input handling and collision detection</p>
-<p>Repository: <a href="https://github.com/dekiengine/deki-input">github.com/dekiengine/deki-input</a> · Latest release: 0.60.1 · Needs engine 0.40.0+</p>
+<p>Repository: <a href="https://github.com/dekiengine/deki-input">github.com/dekiengine/deki-input</a> · Latest release: 0.70.0 · Needs engine 0.70.0+</p>
 <p>Install with <span class="tt">DekiEditor --packages-add deki-input &lt;project&gt;</span>, or from the Package Manager. The engine's own components and C++ API are in the <a href="https://dekiengine.github.io/docs/">Deki docs</a>.</p>
 <p>Shown in the editor as <b>Input</b>.</p>
 <h1 class="doxsection"><a class="anchor" id="components"></a>
@@ -240,22 +240,22 @@ TrackballComponent</h2>
 <h1 class="doxsection"><a class="anchor" id="changelog"></a>
 Changelog</h1>
 <h2 class="doxsection"><a class="anchor" id="autotoc_md0"></a>
-0.60.1</h2>
+0.70.0</h2>
 <h2 class="doxsection"><a class="anchor" id="autotoc_md1"></a>
+Added</h2>
+<ul>
+<li><b>Text from a desktop's clipboard</b> (<span class="tt">TypedText.h</span>): an input source sends pasted text as a KeyDown per character, with no key, so a pasted space or line end never acts as Space or Enter.</li>
+</ul>
+<h2 class="doxsection"><a class="anchor" id="autotoc_md2"></a>
+0.60.1</h2>
+<h2 class="doxsection"><a class="anchor" id="autotoc_md3"></a>
 Added</h2>
 <ul>
 <li><b>A text box can ask for typed text</b> (<span class="tt">DekiInput::WantTextInput</span>, <span class="tt">WantsTextInput</span>). While anything asks, a desktop input source turns the system's typing on, so KeyDown events carry the typed character. Asks are counted, and a game that stops in the editor stops asking.</li>
 </ul>
-<h2 class="doxsection"><a class="anchor" id="autotoc_md2"></a>
-0.60.0</h2>
-<h2 class="doxsection"><a class="anchor" id="autotoc_md3"></a>
-Changed</h2>
-<ul>
-<li>Code moved off C idioms, with no change in behaviour: <span class="tt">[[maybe_unused]]</span> in place of <span class="tt">(void)x</span>, <span class="tt">()</span> in place of <span class="tt">(void)</span> in parameter lists.</li>
-</ul>
 <p>Earlier releases: <a href="https://github.com/dekiengine/deki-input/blob/master/CHANGELOG.md">CHANGELOG.md</a>.</p>
 <hr  />
-<p>Generated from the package's reflection data (engine 0.60.1). Property names are the keys used in scene files. Renames keep an alias (<a href="https://github.com/dekiengine/deki-editor/blob/master/COMPATIBILITY.md">compatibility</a>). </p>
+<p>Generated from the package's reflection data (engine 0.70.0). Property names are the keys used in scene files. Renames keep an alias (<a href="https://github.com/dekiengine/deki-editor/blob/master/COMPATIBILITY.md">compatibility</a>). </p>
 </div></div><!-- PageDoc -->
 <a href="doxygen_crawl.html"></a>
 </div><!-- contents -->
