@@ -52,5 +52,19 @@
     "I2C Keyboard": "I2C キーボード",
     "Trackball": "トラックボール",
     "Report Held Keys": "押し続けているキーを報告",
-    "The LilyGO T-Deck's keyboard: read its whole key matrix, so a key is down for as long as it is held, as a desktop keyboard's is. A game can then walk while a key is held. Needs keyboard firmware with the matrix mode (register 0x03); off, each typed key is down for one frame.": "LilyGO T-Deck のキーボードのキーマトリクス全体を読み取り、デスクトップのキーボードと同じように、押している間ずっとキーが押された状態になります。これでキーを押している間ゲームのキャラクターを歩かせられます。マトリクスモード (register 0x03) のあるキーボードファームウェアが必要です。オフのときは、打ったキーが 1 フレームだけ押された状態になります。"
+    "The LilyGO T-Deck's keyboard: read its whole key matrix, so a key is down for as long as it is held, as a desktop keyboard's is. A game can then walk while a key is held. Needs keyboard firmware with the matrix mode (register 0x03); off, each typed key is down for one frame.": "LilyGO T-Deck のキーボードのキーマトリクス全体を読み取り、デスクトップのキーボードと同じように、押している間ずっとキーが押された状態になります。これでキーを押している間ゲームのキャラクターを歩かせられます。マトリクスモード (register 0x03) のあるキーボードファームウェアが必要です。オフのときは、打ったキーが 1 フレームだけ押された状態になります。",
+    "GPIO Button": "GPIO ボタン",
+    "GPIO Button Component": "GPIO ボタンコンポーネント",
+    "GPIO Buttons": "GPIO ボタン",
+    "A push button on a GPIO pin, as a key.": "GPIO ピンにつながった押しボタンを、キーとして使います。",
+    "Pin": "ピン",
+    "The GPIO the button is on": "ボタンがつながっている GPIO です",
+    "Key": "キー",
+    "The key the button presses. Tab moves Deki's UI to the next control and Enter presses it": "ボタンが押すキーです。Tab で Deki の UI のフォーカスが次のコントロールに移り、Enter でそれを押します",
+    "Active Low": "アクティブ Low",
+    "The button pulls its pin low when pressed (on), as most boards wire it, or high (off)": "押したときにボタンがピンを Low にする (オン、多くのボードの配線) か、High にする (オフ) かです",
+    "Internal Pull": "内部プル",
+    "Turn on the chip's own pull resistor, up for a button that pulls low. Off when the board has its own": "チップ内蔵のプル抵抗を有効にします。Low にするボタンにはプルアップです。ボードに抵抗があるときはオフにします",
+    "Debounce Ms": "デバウンス (ms)",
+    "How long the pin must hold a new level before it counts, in milliseconds. Every GPIO button uses the last one set": "ピンが新しいレベルを何ミリ秒保てば押した・離したとみなすかです。すべての GPIO ボタンが最後に設定した値を使います"
 }

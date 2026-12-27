@@ -52,5 +52,19 @@
     "I2C Keyboard": "I2C 키보드",
     "Trackball": "트랙볼",
     "Report Held Keys": "누르고 있는 키 보고",
-    "The LilyGO T-Deck's keyboard: read its whole key matrix, so a key is down for as long as it is held, as a desktop keyboard's is. A game can then walk while a key is held. Needs keyboard firmware with the matrix mode (register 0x03); off, each typed key is down for one frame.": "LilyGO T-Deck의 키보드: 키 매트릭스 전체를 읽어, 데스크톱 키보드처럼 키를 누르고 있는 동안 계속 눌린 상태가 됩니다. 그러면 게임에서 키를 누르고 있는 동안 걷게 할 수 있습니다. 매트릭스 모드(register 0x03)가 있는 키보드 펌웨어가 필요합니다. 끄면 입력한 키는 한 프레임 동안만 눌린 상태가 됩니다."
+    "The LilyGO T-Deck's keyboard: read its whole key matrix, so a key is down for as long as it is held, as a desktop keyboard's is. A game can then walk while a key is held. Needs keyboard firmware with the matrix mode (register 0x03); off, each typed key is down for one frame.": "LilyGO T-Deck의 키보드: 키 매트릭스 전체를 읽어, 데스크톱 키보드처럼 키를 누르고 있는 동안 계속 눌린 상태가 됩니다. 그러면 게임에서 키를 누르고 있는 동안 걷게 할 수 있습니다. 매트릭스 모드(register 0x03)가 있는 키보드 펌웨어가 필요합니다. 끄면 입력한 키는 한 프레임 동안만 눌린 상태가 됩니다.",
+    "GPIO Button": "GPIO 버튼",
+    "GPIO Button Component": "GPIO 버튼 컴포넌트",
+    "GPIO Buttons": "GPIO 버튼",
+    "A push button on a GPIO pin, as a key.": "GPIO 핀에 연결된 푸시 버튼을 키로 씁니다.",
+    "Pin": "핀",
+    "The GPIO the button is on": "버튼이 연결된 GPIO입니다",
+    "Key": "키",
+    "The key the button presses. Tab moves Deki's UI to the next control and Enter presses it": "버튼이 누르는 키입니다. Tab은 Deki UI의 포커스를 다음 컨트롤로 옮기고, Enter는 그 컨트롤을 누릅니다",
+    "Active Low": "액티브 Low",
+    "The button pulls its pin low when pressed (on), as most boards wire it, or high (off)": "버튼을 누르면 핀이 Low가 되는지 (켜짐, 대부분의 보드가 이렇게 연결됨) High가 되는지 (꺼짐)입니다",
+    "Internal Pull": "내부 풀",
+    "Turn on the chip's own pull resistor, up for a button that pulls low. Off when the board has its own": "칩 내장 풀 저항을 켭니다. Low로 당기는 버튼에는 풀업입니다. 보드에 자체 저항이 있으면 끕니다",
+    "Debounce Ms": "디바운스 (ms)",
+    "How long the pin must hold a new level before it counts, in milliseconds. Every GPIO button uses the last one set": "핀이 새 레벨을 몇 밀리초 유지해야 인정되는지입니다. 모든 GPIO 버튼이 마지막으로 설정한 값을 씁니다"
 }

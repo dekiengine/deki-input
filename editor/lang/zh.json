@@ -52,5 +52,19 @@
     "I2C Keyboard": "I2C 键盘",
     "Trackball": "轨迹球",
     "Report Held Keys": "报告按住的键",
-    "The LilyGO T-Deck's keyboard: read its whole key matrix, so a key is down for as long as it is held, as a desktop keyboard's is. A game can then walk while a key is held. Needs keyboard firmware with the matrix mode (register 0x03); off, each typed key is down for one frame.": "LilyGO T-Deck 的键盘：读取整个按键矩阵，使按键在按住期间一直处于按下状态，与桌面键盘一样。这样游戏就能在按住键时持续行走。需要带矩阵模式（寄存器 0x03）的键盘固件；关闭时，每个输入的键只按下一帧。"
+    "The LilyGO T-Deck's keyboard: read its whole key matrix, so a key is down for as long as it is held, as a desktop keyboard's is. A game can then walk while a key is held. Needs keyboard firmware with the matrix mode (register 0x03); off, each typed key is down for one frame.": "LilyGO T-Deck 的键盘：读取整个按键矩阵，使按键在按住期间一直处于按下状态，与桌面键盘一样。这样游戏就能在按住键时持续行走。需要带矩阵模式（寄存器 0x03）的键盘固件；关闭时，每个输入的键只按下一帧。",
+    "GPIO Button": "GPIO 按钮",
+    "GPIO Button Component": "GPIO 按钮组件",
+    "GPIO Buttons": "GPIO 按钮",
+    "A push button on a GPIO pin, as a key.": "把接在 GPIO 引脚上的按钮当作一个按键。",
+    "Pin": "引脚",
+    "The GPIO the button is on": "按钮所接的 GPIO",
+    "Key": "按键",
+    "The key the button presses. Tab moves Deki's UI to the next control and Enter presses it": "按钮按下的键。Tab 把 Deki 界面的焦点移到下一个控件,Enter 按下它",
+    "Active Low": "低电平有效",
+    "The button pulls its pin low when pressed (on), as most boards wire it, or high (off)": "按下时按钮把引脚拉低(开,大多数板子这样接)还是拉高(关)",
+    "Internal Pull": "内部上下拉",
+    "Turn on the chip's own pull resistor, up for a button that pulls low. Off when the board has its own": "打开芯片自带的上下拉电阻,拉低的按钮用上拉。板子自带电阻时关闭",
+    "Debounce Ms": "消抖 (ms)",
+    "How long the pin must hold a new level before it counts, in milliseconds. Every GPIO button uses the last one set": "引脚保持新电平多少毫秒才算数。所有 GPIO 按钮都用最后设置的值"
 }
