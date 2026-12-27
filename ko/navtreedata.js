@@ -28,14 +28,15 @@ var NAVTREE =
     [ "컴포넌트", "index.html#components", null ],
     [ "기능 플래그", "index.html#feature-flags", null ],
     [ "컴포넌트 레퍼런스", "index.html#component-reference", [
+      [ "GpioButtonComponent", "index.html#c-gpiobuttoncomponent", null ],
       [ "I2CKeyboardComponent", "index.html#c-i2ckeyboardcomponent", null ],
       [ "InputCollider", "index.html#c-inputcollider", null ],
       [ "TrackballComponent", "index.html#c-trackballcomponent", null ]
     ] ],
     [ "변경 내역", "index.html#changelog", [
-      [ "0.70.0", "index.html#autotoc_md0", null ],
+      [ "0.71.1", "index.html#autotoc_md0", null ],
       [ "Added", "index.html#autotoc_md1", null ],
-      [ "0.60.1", "index.html#autotoc_md2", null ],
+      [ "0.70.0", "index.html#autotoc_md2", null ],
       [ "Added", "index.html#autotoc_md3", null ]
     ] ]
   ] ]

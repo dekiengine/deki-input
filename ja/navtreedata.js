@@ -28,14 +28,15 @@ var NAVTREE =
     [ "コンポーネント", "index.html#components", null ],
     [ "機能フラグ", "index.html#feature-flags", null ],
     [ "コンポーネントリファレンス", "index.html#component-reference", [
+      [ "GpioButtonComponent", "index.html#c-gpiobuttoncomponent", null ],
       [ "I2CKeyboardComponent", "index.html#c-i2ckeyboardcomponent", null ],
       [ "InputCollider", "index.html#c-inputcollider", null ],
       [ "TrackballComponent", "index.html#c-trackballcomponent", null ]
     ] ],
     [ "変更履歴", "index.html#changelog", [
-      [ "0.70.0", "index.html#autotoc_md0", null ],
+      [ "0.71.1", "index.html#autotoc_md0", null ],
       [ "Added", "index.html#autotoc_md1", null ],
-      [ "0.60.1", "index.html#autotoc_md2", null ],
+      [ "0.70.0", "index.html#autotoc_md2", null ],
       [ "Added", "index.html#autotoc_md3", null ]
     ] ]
   ] ]

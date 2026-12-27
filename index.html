@@ -83,7 +83,7 @@ window.addEventListener('load', function () {
  <tbody>
  <tr id="projectrow">
   <td id="projectalign">
-   <div id="projectname">deki-input<span id="projectnumber">&#160;0.71.0</span>
+   <div id="projectname">deki-input<span id="projectnumber">&#160;0.71.1</span>
    </div>
    <div id="projectbrief">Deki package reference</div>
   </td>
@@ -141,7 +141,7 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('index.html',''
 <img src="deki-input.png" alt=""/>
 </div>
     <p>Input handling and collision detection</p>
-<p>Repository: <a href="https://github.com/dekiengine/deki-input">github.com/dekiengine/deki-input</a> · Latest release: 0.70.0 · Needs engine 0.70.0+</p>
+<p>Repository: <a href="https://github.com/dekiengine/deki-input">github.com/dekiengine/deki-input</a> · Latest release: 0.71.1 · Needs engine 0.70.0+</p>
 <p>Install with <span class="tt">DekiEditor --packages-add deki-input &lt;project&gt;</span>, or from the Package Manager. The engine's own components and C++ API are in the <a href="https://dekiengine.github.io/docs/">Deki docs</a>.</p>
 <p>Shown in the editor as <b>Input</b>.</p>
 <h1 class="doxsection"><a class="anchor" id="components"></a>
@@ -150,10 +150,12 @@ Components</h1>
 <tr class="markdownTableHead">
 <th class="markdownTableHeadNone">Component  </th><th class="markdownTableHeadNone">Category  </th><th class="markdownTableHeadNone">Description  </th></tr>
 <tr class="markdownTableRowOdd">
-<td class="markdownTableBodyNone"><a class="el" href="#c-i2ckeyboardcomponent" title="I2CKeyboardComponent">I2CKeyboardComponent</a>  </td><td class="markdownTableBodyNone">Input  </td><td class="markdownTableBodyNone">Reads a keyboard that hands over one typed character per I2C read: the LilyGO T-Deck's, the M5Stack CardKB.  </td></tr>
+<td class="markdownTableBodyNone"><a class="el" href="#c-gpiobuttoncomponent" title="GpioButtonComponent">GpioButtonComponent</a>  </td><td class="markdownTableBodyNone">Input  </td><td class="markdownTableBodyNone">A push button on a GPIO pin, as a key.  </td></tr>
 <tr class="markdownTableRowEven">
-<td class="markdownTableBodyNone"><a class="el" href="#c-inputcollider" title="InputCollider">InputCollider</a>  </td><td class="markdownTableBodyNone">Input  </td><td class="markdownTableBodyNone">Hit area for pointer and touch. Buttons and scrolls listen to it.  </td></tr>
+<td class="markdownTableBodyNone"><a class="el" href="#c-i2ckeyboardcomponent" title="I2CKeyboardComponent">I2CKeyboardComponent</a>  </td><td class="markdownTableBodyNone">Input  </td><td class="markdownTableBodyNone">Reads a keyboard that hands over one typed character per I2C read: the LilyGO T-Deck's, the M5Stack CardKB.  </td></tr>
 <tr class="markdownTableRowOdd">
+<td class="markdownTableBodyNone"><a class="el" href="#c-inputcollider" title="InputCollider">InputCollider</a>  </td><td class="markdownTableBodyNone">Input  </td><td class="markdownTableBodyNone">Hit area for pointer and touch. Buttons and scrolls listen to it.  </td></tr>
+<tr class="markdownTableRowEven">
 <td class="markdownTableBodyNone"><a class="el" href="#c-trackballcomponent" title="TrackballComponent">TrackballComponent</a>  </td><td class="markdownTableBodyNone">Input  </td><td class="markdownTableBodyNone">A trackball on GPIO pins, as arrow keys and Enter or as a pointer.  </td></tr>
 </table>
 <h1 class="doxsection"><a class="anchor" id="feature-flags"></a>
@@ -168,9 +170,29 @@ Feature flags</h1>
 <td class="markdownTableBodyNone">I2C Keyboard  </td><td class="markdownTableBodyNone"><span class="tt">DEKI_FEATURE_INPUT_I2C_KEYBOARD</span>  </td><td class="markdownTableBodyNone">on  </td></tr>
 <tr class="markdownTableRowOdd">
 <td class="markdownTableBodyNone">Trackball  </td><td class="markdownTableBodyNone"><span class="tt">DEKI_FEATURE_INPUT_TRACKBALL</span>  </td><td class="markdownTableBodyNone">on  </td></tr>
+<tr class="markdownTableRowEven">
+<td class="markdownTableBodyNone">GPIO Buttons  </td><td class="markdownTableBodyNone"><span class="tt">DEKI_FEATURE_INPUT_GPIO_BUTTONS</span>  </td><td class="markdownTableBodyNone">on  </td></tr>
 </table>
 <h1 class="doxsection"><a class="anchor" id="component-reference"></a>
 Component reference</h1>
+<h2 class="doxsection"><a class="anchor" id="c-gpiobuttoncomponent"></a>
+GpioButtonComponent</h2>
+<p>A push button on a GPIO pin, as a key.</p>
+<p>Inspector name: GPIO Button · Category: Input · Type: <span class="tt">DekiInput::GpioButtonComponent</span></p>
+<table class="markdownTable">
+<tr class="markdownTableHead">
+<th class="markdownTableHeadNone">Property  </th><th class="markdownTableHeadNone">Type  </th><th class="markdownTableHeadNone">Default  </th><th class="markdownTableHeadNone">Constraints  </th><th class="markdownTableHeadNone">Description  </th></tr>
+<tr class="markdownTableRowOdd">
+<td class="markdownTableBodyNone"><span class="tt">pin</span>  </td><td class="markdownTableBodyNone">int32  </td><td class="markdownTableBodyNone"><span class="tt">0</span>  </td><td class="markdownTableBodyNone">0 to 48  </td><td class="markdownTableBodyNone">The GPIO the button is on  </td></tr>
+<tr class="markdownTableRowEven">
+<td class="markdownTableBodyNone"><span class="tt">key</span>  </td><td class="markdownTableBodyNone">enum  </td><td class="markdownTableBodyNone"><span class="tt">"Enter"</span>  </td><td class="markdownTableBodyNone"><span class="tt">Enter</span>, <span class="tt">Space</span>, <span class="tt">Tab</span>, <span class="tt">Esc</span>, <span class="tt">Backspace</span>, <span class="tt">Up</span>, <span class="tt">Down</span>, <span class="tt">Left</span>, <span class="tt">Right</span>, <span class="tt">A</span>, <span class="tt">B</span>, <span class="tt">X</span>, <span class="tt">Y</span>  </td><td class="markdownTableBodyNone">The key the button presses. Tab moves Deki's UI to the next control and Enter presses it  </td></tr>
+<tr class="markdownTableRowOdd">
+<td class="markdownTableBodyNone"><span class="tt">activeLow</span>  </td><td class="markdownTableBodyNone">bool  </td><td class="markdownTableBodyNone"><span class="tt">true</span>  </td><td class="markdownTableBodyNone"></td><td class="markdownTableBodyNone">The button pulls its pin low when pressed (on), as most boards wire it, or high (off)  </td></tr>
+<tr class="markdownTableRowEven">
+<td class="markdownTableBodyNone"><span class="tt">internalPull</span>  </td><td class="markdownTableBodyNone">bool  </td><td class="markdownTableBodyNone"><span class="tt">true</span>  </td><td class="markdownTableBodyNone"></td><td class="markdownTableBodyNone">Turn on the chip's own pull resistor, up for a button that pulls low. Off when the board has its own  </td></tr>
+<tr class="markdownTableRowOdd">
+<td class="markdownTableBodyNone"><span class="tt">debounceMs</span>  </td><td class="markdownTableBodyNone">int32  </td><td class="markdownTableBodyNone"><span class="tt">20</span>  </td><td class="markdownTableBodyNone">0 to 200  </td><td class="markdownTableBodyNone">How long the pin must hold a new level before it counts, in milliseconds. Every GPIO button uses the last one set  </td></tr>
+</table>
 <h2 class="doxsection"><a class="anchor" id="c-i2ckeyboardcomponent"></a>
 I2CKeyboardComponent</h2>
 <p>Reads a keyboard that hands over one typed character per I2C read: the LilyGO T-Deck's, the M5Stack CardKB.</p>
@@ -240,22 +262,22 @@ TrackballComponent</h2>
 <h1 class="doxsection"><a class="anchor" id="changelog"></a>
 Changelog</h1>
 <h2 class="doxsection"><a class="anchor" id="autotoc_md0"></a>
-0.70.0</h2>
+0.71.1</h2>
 <h2 class="doxsection"><a class="anchor" id="autotoc_md1"></a>
+Added</h2>
+<ul>
+<li><b>GPIO buttons</b> (<span class="tt">GpioButtonComponent</span>, the <span class="tt">gpio_buttons</span> feature, needs deki-gpio): a push button on a GPIO pin as a key, one component per button in a board's boot scene. Debounced, held for as long as the button is, and a button held through boot counts only once it is let go. Tab and Enter run a deki-2d menu with two buttons. The Heltec Vision Master T190 uses it.</li>
+</ul>
+<h2 class="doxsection"><a class="anchor" id="autotoc_md2"></a>
+0.70.0</h2>
+<h2 class="doxsection"><a class="anchor" id="autotoc_md3"></a>
 Added</h2>
 <ul>
 <li><b>Text from a desktop's clipboard</b> (<span class="tt">TypedText.h</span>): an input source sends pasted text as a KeyDown per character, with no key, so a pasted space or line end never acts as Space or Enter.</li>
 </ul>
-<h2 class="doxsection"><a class="anchor" id="autotoc_md2"></a>
-0.60.1</h2>
-<h2 class="doxsection"><a class="anchor" id="autotoc_md3"></a>
-Added</h2>
-<ul>
-<li><b>A text box can ask for typed text</b> (<span class="tt">DekiInput::WantTextInput</span>, <span class="tt">WantsTextInput</span>). While anything asks, a desktop input source turns the system's typing on, so KeyDown events carry the typed character. Asks are counted, and a game that stops in the editor stops asking.</li>
-</ul>
 <p>Earlier releases: <a href="https://github.com/dekiengine/deki-input/blob/master/CHANGELOG.md">CHANGELOG.md</a>.</p>
 <hr  />
-<p>Generated from the package's reflection data (engine 0.71.0). Property names are the keys used in scene files. Renames keep an alias (<a href="https://github.com/dekiengine/deki-editor/blob/master/COMPATIBILITY.md">compatibility</a>). </p>
+<p>Generated from the package's reflection data (engine 0.71.1). Property names are the keys used in scene files. Renames keep an alias (<a href="https://github.com/dekiengine/deki-editor/blob/master/COMPATIBILITY.md">compatibility</a>). </p>
 </div></div><!-- PageDoc -->
 <a href="doxygen_crawl.html"></a>
 </div><!-- contents -->

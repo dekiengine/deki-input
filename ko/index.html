@@ -84,7 +84,7 @@ window.addEventListener('load', function () {
  <tbody>
  <tr id="projectrow">
   <td id="projectalign">
-   <div id="projectname">deki-input<span id="projectnumber">&#160;0.71.0</span>
+   <div id="projectname">deki-input<span id="projectnumber">&#160;0.71.1</span>
    </div>
    <div id="projectbrief">Deki 패키지 레퍼런스</div>
   </td>
@@ -142,7 +142,7 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('index.html',''
 <img src="deki-input.png" alt=""/>
 </div>
     <p>입력 디스패치와 충돌 감지. 포인터 / 터치 / 키 이벤트를 관심 있는 컴포넌트에 전달하고, 아날로그 스틱이 가리키는 방향을 읽습니다.</p>
-<p>저장소: <a href="https://github.com/dekiengine/deki-input">github.com/dekiengine/deki-input</a> · 최신 릴리스: 0.70.0 · 엔진 0.70.0 이상 필요</p>
+<p>저장소: <a href="https://github.com/dekiengine/deki-input">github.com/dekiengine/deki-input</a> · 최신 릴리스: 0.71.1 · 엔진 0.70.0 이상 필요</p>
 <p><span class="tt">DekiEditor --packages-add deki-input &lt;project&gt;</span> 또는 패키지 관리자로 설치합니다. 엔진 자체의 컴포넌트와 C++ API는 <a href="https://dekiengine.github.io/docs/ko/">Deki 문서</a>에 있습니다.</p>
 <p>에디터에는 <b>Input</b>(으)로 표시됩니다.</p>
 <h1 class="doxsection"><a class="anchor" id="components"></a>
@@ -151,10 +151,12 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('index.html',''
 <tr class="markdownTableHead">
 <th class="markdownTableHeadNone">컴포넌트  </th><th class="markdownTableHeadNone">카테고리  </th><th class="markdownTableHeadNone">설명  </th></tr>
 <tr class="markdownTableRowOdd">
-<td class="markdownTableBodyNone"><a class="el" href="#c-i2ckeyboardcomponent" title="I2CKeyboardComponent">I2CKeyboardComponent</a>  </td><td class="markdownTableBodyNone">입력  </td><td class="markdownTableBodyNone">I2C로 한 번 읽을 때마다 입력된 문자 하나를 넘겨주는 키보드를 읽습니다. LilyGO T-Deck의 키보드와 M5Stack CardKB가 여기에 해당합니다.  </td></tr>
+<td class="markdownTableBodyNone"><a class="el" href="#c-gpiobuttoncomponent" title="GpioButtonComponent">GpioButtonComponent</a>  </td><td class="markdownTableBodyNone">입력  </td><td class="markdownTableBodyNone">GPIO 핀에 연결된 푸시 버튼을 키로 씁니다.  </td></tr>
 <tr class="markdownTableRowEven">
-<td class="markdownTableBodyNone"><a class="el" href="#c-inputcollider" title="InputCollider">InputCollider</a>  </td><td class="markdownTableBodyNone">입력  </td><td class="markdownTableBodyNone">포인터와 터치용 히트 영역입니다. 버튼과 스크롤이 이 영역의 입력을 받습니다.  </td></tr>
+<td class="markdownTableBodyNone"><a class="el" href="#c-i2ckeyboardcomponent" title="I2CKeyboardComponent">I2CKeyboardComponent</a>  </td><td class="markdownTableBodyNone">입력  </td><td class="markdownTableBodyNone">I2C로 한 번 읽을 때마다 입력된 문자 하나를 넘겨주는 키보드를 읽습니다. LilyGO T-Deck의 키보드와 M5Stack CardKB가 여기에 해당합니다.  </td></tr>
 <tr class="markdownTableRowOdd">
+<td class="markdownTableBodyNone"><a class="el" href="#c-inputcollider" title="InputCollider">InputCollider</a>  </td><td class="markdownTableBodyNone">입력  </td><td class="markdownTableBodyNone">포인터와 터치용 히트 영역입니다. 버튼과 스크롤이 이 영역의 입력을 받습니다.  </td></tr>
+<tr class="markdownTableRowEven">
 <td class="markdownTableBodyNone"><a class="el" href="#c-trackballcomponent" title="TrackballComponent">TrackballComponent</a>  </td><td class="markdownTableBodyNone">입력  </td><td class="markdownTableBodyNone">GPIO 핀에 연결된 트랙볼을 방향키와 Enter 또는 포인터로 사용합니다.  </td></tr>
 </table>
 <h1 class="doxsection"><a class="anchor" id="feature-flags"></a>
@@ -169,9 +171,29 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('index.html',''
 <td class="markdownTableBodyNone">I2C Keyboard  </td><td class="markdownTableBodyNone"><span class="tt">DEKI_FEATURE_INPUT_I2C_KEYBOARD</span>  </td><td class="markdownTableBodyNone">켜짐  </td></tr>
 <tr class="markdownTableRowOdd">
 <td class="markdownTableBodyNone">Trackball  </td><td class="markdownTableBodyNone"><span class="tt">DEKI_FEATURE_INPUT_TRACKBALL</span>  </td><td class="markdownTableBodyNone">켜짐  </td></tr>
+<tr class="markdownTableRowEven">
+<td class="markdownTableBodyNone">GPIO Buttons  </td><td class="markdownTableBodyNone"><span class="tt">DEKI_FEATURE_INPUT_GPIO_BUTTONS</span>  </td><td class="markdownTableBodyNone">켜짐  </td></tr>
 </table>
 <h1 class="doxsection"><a class="anchor" id="component-reference"></a>
 컴포넌트 레퍼런스</h1>
+<h2 class="doxsection"><a class="anchor" id="c-gpiobuttoncomponent"></a>
+GpioButtonComponent</h2>
+<p>GPIO 핀에 연결된 푸시 버튼을 키로 씁니다.</p>
+<p>인스펙터 이름: GPIO 버튼 · 카테고리: 입력 · 유형: <span class="tt">DekiInput::GpioButtonComponent</span></p>
+<table class="markdownTable">
+<tr class="markdownTableHead">
+<th class="markdownTableHeadNone">속성  </th><th class="markdownTableHeadNone">유형  </th><th class="markdownTableHeadNone">기본값  </th><th class="markdownTableHeadNone">제약  </th><th class="markdownTableHeadNone">설명  </th></tr>
+<tr class="markdownTableRowOdd">
+<td class="markdownTableBodyNone"><span class="tt">pin</span>  </td><td class="markdownTableBodyNone">int32  </td><td class="markdownTableBodyNone"><span class="tt">0</span>  </td><td class="markdownTableBodyNone">0~48  </td><td class="markdownTableBodyNone">버튼이 연결된 GPIO입니다  </td></tr>
+<tr class="markdownTableRowEven">
+<td class="markdownTableBodyNone"><span class="tt">key</span>  </td><td class="markdownTableBodyNone">enum  </td><td class="markdownTableBodyNone"><span class="tt">"Enter"</span>  </td><td class="markdownTableBodyNone"><span class="tt">Enter</span>, <span class="tt">Space</span>, <span class="tt">Tab</span>, <span class="tt">Esc</span>, <span class="tt">Backspace</span>, <span class="tt">Up</span>, <span class="tt">Down</span>, <span class="tt">Left</span>, <span class="tt">Right</span>, <span class="tt">A</span>, <span class="tt">B</span>, <span class="tt">X</span>, <span class="tt">Y</span>  </td><td class="markdownTableBodyNone">버튼이 누르는 키입니다. Tab은 Deki UI의 포커스를 다음 컨트롤로 옮기고, Enter는 그 컨트롤을 누릅니다  </td></tr>
+<tr class="markdownTableRowOdd">
+<td class="markdownTableBodyNone"><span class="tt">activeLow</span>  </td><td class="markdownTableBodyNone">bool  </td><td class="markdownTableBodyNone"><span class="tt">true</span>  </td><td class="markdownTableBodyNone"></td><td class="markdownTableBodyNone">버튼을 누르면 핀이 Low가 되는지 (켜짐, 대부분의 보드가 이렇게 연결됨) High가 되는지 (꺼짐)입니다  </td></tr>
+<tr class="markdownTableRowEven">
+<td class="markdownTableBodyNone"><span class="tt">internalPull</span>  </td><td class="markdownTableBodyNone">bool  </td><td class="markdownTableBodyNone"><span class="tt">true</span>  </td><td class="markdownTableBodyNone"></td><td class="markdownTableBodyNone">칩 내장 풀 저항을 켭니다. Low로 당기는 버튼에는 풀업입니다. 보드에 자체 저항이 있으면 끕니다  </td></tr>
+<tr class="markdownTableRowOdd">
+<td class="markdownTableBodyNone"><span class="tt">debounceMs</span>  </td><td class="markdownTableBodyNone">int32  </td><td class="markdownTableBodyNone"><span class="tt">20</span>  </td><td class="markdownTableBodyNone">0~200  </td><td class="markdownTableBodyNone">핀이 새 레벨을 몇 밀리초 유지해야 인정되는지입니다. 모든 GPIO 버튼이 마지막으로 설정한 값을 씁니다  </td></tr>
+</table>
 <h2 class="doxsection"><a class="anchor" id="c-i2ckeyboardcomponent"></a>
 I2CKeyboardComponent</h2>
 <p>I2C로 한 번 읽을 때마다 입력된 문자 하나를 넘겨주는 키보드를 읽습니다. LilyGO T-Deck의 키보드와 M5Stack CardKB가 여기에 해당합니다.</p>
@@ -242,22 +264,22 @@ TrackballComponent</h2>
 변경 내역</h1>
 <p>변경 내역은 영어로 되어 있습니다.</p>
 <h2 class="doxsection"><a class="anchor" id="autotoc_md0"></a>
-0.70.0</h2>
+0.71.1</h2>
 <h2 class="doxsection"><a class="anchor" id="autotoc_md1"></a>
+Added</h2>
+<ul>
+<li><b>GPIO buttons</b> (<span class="tt">GpioButtonComponent</span>, the <span class="tt">gpio_buttons</span> feature, needs deki-gpio): a push button on a GPIO pin as a key, one component per button in a board's boot scene. Debounced, held for as long as the button is, and a button held through boot counts only once it is let go. Tab and Enter run a deki-2d menu with two buttons. The Heltec Vision Master T190 uses it.</li>
+</ul>
+<h2 class="doxsection"><a class="anchor" id="autotoc_md2"></a>
+0.70.0</h2>
+<h2 class="doxsection"><a class="anchor" id="autotoc_md3"></a>
 Added</h2>
 <ul>
 <li><b>Text from a desktop's clipboard</b> (<span class="tt">TypedText.h</span>): an input source sends pasted text as a KeyDown per character, with no key, so a pasted space or line end never acts as Space or Enter.</li>
 </ul>
-<h2 class="doxsection"><a class="anchor" id="autotoc_md2"></a>
-0.60.1</h2>
-<h2 class="doxsection"><a class="anchor" id="autotoc_md3"></a>
-Added</h2>
-<ul>
-<li><b>A text box can ask for typed text</b> (<span class="tt">DekiInput::WantTextInput</span>, <span class="tt">WantsTextInput</span>). While anything asks, a desktop input source turns the system's typing on, so KeyDown events carry the typed character. Asks are counted, and a game that stops in the editor stops asking.</li>
-</ul>
 <p>이전 릴리스: <a href="https://github.com/dekiengine/deki-input/blob/master/CHANGELOG.md">CHANGELOG.md</a></p>
 <hr  />
-<p>패키지의 리플렉션 데이터에서 생성했습니다(엔진 0.71.0). 속성 이름은 씬 파일에서 쓰는 키입니다. 이름을 바꿔도 별칭이 유지됩니다(<a href="https://github.com/dekiengine/deki-editor/blob/master/COMPATIBILITY.md">호환성</a>). </p>
+<p>패키지의 리플렉션 데이터에서 생성했습니다(엔진 0.71.1). 속성 이름은 씬 파일에서 쓰는 키입니다. 이름을 바꿔도 별칭이 유지됩니다(<a href="https://github.com/dekiengine/deki-editor/blob/master/COMPATIBILITY.md">호환성</a>). </p>
 </div></div><!-- PageDoc -->
 <a href="doxygen_crawl.html"></a>
 </div><!-- contents -->
