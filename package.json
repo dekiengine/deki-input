@@ -43,6 +43,18 @@
       "requires": [
         "deki-gpio"
       ]
+    },
+    {
+      "id": "gpio_buttons",
+      "displayName": "GPIO Buttons",
+      "buildDefine": "DEKI_FEATURE_INPUT_GPIO_BUTTONS",
+      "defaultEnabled": true,
+      "componentTypes": [
+        "GpioButtonComponent"
+      ],
+      "requires": [
+        "deki-gpio"
+      ]
     }
   ],
   "dependencies": {}

@@ -54,6 +54,7 @@ if (DekiInput::DekiInput::GetStick(0, &x, &y)) Walk(x, y);
 | Colliders | `InputCollider` | `deki-rendering`, for the camera that turns a screen position into a world one |
 | I2C Keyboard | `I2CKeyboardComponent` | `deki-i2c` |
 | Trackball | `TrackballComponent` | `deki-gpio` |
+| GPIO Buttons | `GpioButtonComponent` | `deki-gpio` |
 
 Installing this package installs none of the packages in the last column. A
 feature whose package is missing builds as a step that logs what to install,
@@ -80,6 +81,15 @@ press, released the next frame, so rolling repeats. `Pointer` mode makes it a
 mouse, `pixelsPerStep` per step with the click as the button, so a scene built
 for touch works unchanged. Steps are counted by interrupt, so a fast roll
 loses none.
+
+### GPIO Buttons
+
+A board's own push buttons, such as the BOOT and USER buttons on most ESP32
+boards: one `GpioButtonComponent` per button, each with its pin and the key it
+presses. A button is read every frame, debounced (20 ms), and its key is down
+for as long as it is held. A button held through boot counts only once it is
+let go. Two buttons run a whole menu built with deki-2d: Tab moves the focus to
+the next control and Enter presses it.
 
 ## Install
 

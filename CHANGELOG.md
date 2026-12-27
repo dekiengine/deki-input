@@ -8,6 +8,15 @@ breaking change bumps the minor across the editor, the engine and every
 package together, so a package with no changes of its own is still released
 alongside one that has them.
 
+## Unreleased
+
+### Added
+- **GPIO buttons** (`GpioButtonComponent`, the `gpio_buttons` feature, needs
+  deki-gpio): a push button on a GPIO pin as a key, one component per button
+  in a board's boot scene. Debounced, held for as long as the button is, and a
+  button held through boot counts only once it is let go. Tab and Enter run a
+  deki-2d menu with two buttons. The Heltec Vision Master T190 uses it.
+
 ## 0.70.0
 
 ### Added
