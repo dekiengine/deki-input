@@ -66,5 +66,12 @@
     "Internal Pull": "内部上下拉",
     "Turn on the chip's own pull resistor, up for a button that pulls low. Off when the board has its own": "打开芯片自带的上下拉电阻,拉低的按钮用上拉。板子自带电阻时关闭",
     "Debounce Ms": "消抖 (ms)",
-    "How long the pin must hold a new level before it counts, in milliseconds. Every GPIO button uses the last one set": "引脚保持新电平多少毫秒才算数。所有 GPIO 按钮都用最后设置的值"
+    "How long the pin must hold a new level before it counts, in milliseconds. Every GPIO button uses the last one set": "引脚保持新电平多少毫秒才算数。所有 GPIO 按钮都用最后设置的值",
+    "USB Keyboard and Mouse": "USB 键盘和鼠标",
+    "USB Keyboard Mouse Component": "USB 键盘和鼠标组件",
+    "Keyboards and mice plugged into a board's USB ports.": "插在开发板 USB 口上的键盘和鼠标。",
+    "Hub Reset Pin": "集线器复位引脚",
+    "The GPIO that resets the USB hub on the board, low to reset. -1 when the board has no hub, or none with a reset pin": "复位开发板上 USB 集线器的 GPIO，低电平复位。没有集线器，或集线器没有复位引脚时为 -1",
+    "Mouse Speed": "鼠标速度",
+    "How many pixels the pointer moves for one step of the mouse": "鼠标每移动一步，指针移动的像素数"
 }

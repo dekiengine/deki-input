@@ -31,7 +31,8 @@ is `key == Keys::A` with `character == 'A'`. Use `key` for controls and
 
 Drivers report through this package: `deki-sdl3-integration` for a desktop
 keyboard and mouse, `deki-display` for a touch panel, and this
-package's own for a keyboard or trackball wired to a board (below).
+package's own for a keyboard or trackball wired to a board, or a USB keyboard
+and mouse plugged into one (below).
 
 ## Sticks
 
@@ -55,6 +56,7 @@ if (DekiInput::DekiInput::GetStick(0, &x, &y)) Walk(x, y);
 | I2C Keyboard | `I2CKeyboardComponent` | `deki-i2c` |
 | Trackball | `TrackballComponent` | `deki-gpio` |
 | GPIO Buttons | `GpioButtonComponent` | `deki-gpio` |
+| USB Keyboard and Mouse | `UsbKeyboardMouseComponent` | a platform with a USB host driver: the ESP32-P4 (`deki-esp32-integration`) |
 
 Installing this package installs none of the packages in the last column. A
 feature whose package is missing builds as a step that logs what to install,
@@ -90,6 +92,23 @@ presses. A button is read every frame, debounced (20 ms), and its key is down
 for as long as it is held. A button held through boot counts only once it is
 let go. Two buttons run a whole menu built with deki-2d: Tab moves the focus to
 the next control and Enter presses it.
+
+### USB Keyboard and Mouse
+
+Keyboards and mice plugged into a board: one `UsbKeyboardMouseComponent` in the
+boot scene, with the pin that resets the board's USB hub if it has one. They can
+be plugged in at any time, several together, and wireless ones work through
+their receiver.
+
+- Keys are down for as long as they are held, and the last one pressed repeats.
+  `character` is what a US keyboard types; other layouts are not there yet.
+- The mouse moves a pointer, held to the screen, and its left button is the
+  pointer's. The other buttons and the wheel are not reported.
+- Deki draws no pointer. Draw your own at `DekiInput::GetPointerPosition`, which
+  returns false until a mouse is plugged in.
+- Gamepads are not read.
+
+A driver for another chip implements `IUsbHidHost` (`UsbHidHost.h`).
 
 ## Install
 

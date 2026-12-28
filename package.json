@@ -55,6 +55,15 @@
       "requires": [
         "deki-gpio"
       ]
+    },
+    {
+      "id": "usb_keyboard_mouse",
+      "displayName": "USB Keyboard and Mouse",
+      "buildDefine": "DEKI_FEATURE_INPUT_USB_KEYBOARD_MOUSE",
+      "defaultEnabled": true,
+      "componentTypes": [
+        "UsbKeyboardMouseComponent"
+      ]
     }
   ],
   "dependencies": {}

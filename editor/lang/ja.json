@@ -66,5 +66,12 @@
     "Internal Pull": "内部プル",
     "Turn on the chip's own pull resistor, up for a button that pulls low. Off when the board has its own": "チップ内蔵のプル抵抗を有効にします。Low にするボタンにはプルアップです。ボードに抵抗があるときはオフにします",
     "Debounce Ms": "デバウンス (ms)",
-    "How long the pin must hold a new level before it counts, in milliseconds. Every GPIO button uses the last one set": "ピンが新しいレベルを何ミリ秒保てば押した・離したとみなすかです。すべての GPIO ボタンが最後に設定した値を使います"
+    "How long the pin must hold a new level before it counts, in milliseconds. Every GPIO button uses the last one set": "ピンが新しいレベルを何ミリ秒保てば押した・離したとみなすかです。すべての GPIO ボタンが最後に設定した値を使います",
+    "USB Keyboard and Mouse": "USB キーボードとマウス",
+    "USB Keyboard Mouse Component": "USB キーボードとマウスのコンポーネント",
+    "Keyboards and mice plugged into a board's USB ports.": "ボードの USB ポートに接続したキーボードとマウスです。",
+    "Hub Reset Pin": "ハブのリセットピン",
+    "The GPIO that resets the USB hub on the board, low to reset. -1 when the board has no hub, or none with a reset pin": "ボード上の USB ハブをリセットする GPIO です。Low でリセットします。ハブがないか、ハブにリセットピンがないボードでは -1 です",
+    "Mouse Speed": "マウスの速さ",
+    "How many pixels the pointer moves for one step of the mouse": "マウスの 1 ステップでポインターが動くピクセル数です"
 }

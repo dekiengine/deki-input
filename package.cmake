@@ -17,6 +17,8 @@ set(PACKAGE_SOURCES
     TrackballComponent.cpp
     GpioButtons.cpp
     GpioButtonComponent.cpp
+    UsbKeyboardMouse.cpp
+    UsbKeyboardMouseComponent.cpp
 )
 set(PACKAGE_ENTRY DekiInputPackage.cpp)
 # Each links only when installed: see the features' "requires".
