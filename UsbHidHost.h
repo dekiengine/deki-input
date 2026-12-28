@@ -5,8 +5,9 @@
 #include "InputApi.h"
 
 // What the chip's USB host has to give for USB keyboards and mice to work:
-// their reports, in the "boot" format every keyboard and mouse can send. The
-// driver lives in the chip's integration package (deki-esp32-integration);
+// their reports. A keyboard's are in the "boot" format every keyboard can send;
+// a mouse's are taken apart by the driver, with UsbMouseFormat. The driver
+// lives in the chip's integration package (deki-esp32-integration);
 // UsbKeyboardMouse turns the reports into events.
 
 namespace DekiInput
@@ -16,15 +17,26 @@ struct UsbHidReport
 {
     enum class Kind : uint8_t
     {
-        Keyboard,  // modifiers, 0, then up to six keys held (USB key usages)
-        Mouse,     // buttons (bit 0 the left), movement right, movement down
-        Gone       // unplugged: whatever it held is let go
+        Keyboard,
+        Mouse,
+        // Unplugged: whatever it held is let go.
+        Gone
     };
 
-    uint16_t device = 0;  // the same number for every report of one device
+    // The same number for every report of one device.
+    uint16_t device = 0;
     Kind kind = Kind::Gone;
+
+    // A keyboard's: modifiers, 0, then up to six keys held (USB key usages).
     uint8_t length = 0;
     uint8_t bytes[8] = {};
+
+    // A mouse's: bit 0 the left button, 1 the right, 2 the wheel's; then its
+    // steps right and down, and the wheel's steps, up positive.
+    uint8_t buttons = 0;
+    int16_t moveX = 0;
+    int16_t moveY = 0;
+    int16_t wheel = 0;
 };
 
 struct UsbHostSettings

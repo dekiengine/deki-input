@@ -7,6 +7,7 @@
 
 #include "IDekiInput.h"
 #include "InputApi.h"
+#include "KeyboardLayout.h"
 #include "UsbHidHost.h"
 
 namespace DekiInput
@@ -15,10 +16,11 @@ namespace DekiInput
 /// USB keyboards and mice plugged into a board, as one input source.
 ///
 /// A key is down for as long as it is held, and the one pressed last repeats
-/// while it is, as on a desktop. InputEvent::character is what it types on a
-/// US keyboard, with Shift and Caps Lock. A mouse moves a pointer, held to
-/// the screen, and its left button is the pointer's; the other buttons and
-/// the wheel are not reported.
+/// while it is, as on a desktop. InputEvent::character is what it types in
+/// the layout chosen, with Shift, AltGr and Caps Lock, and an accent key
+/// accents the letter after it. A mouse moves a pointer, held to the screen;
+/// its left button is the pointer's, and the right one, the middle one and
+/// the wheel have events of their own.
 ///
 /// Several keyboards and mice work together: a key is down while any keyboard
 /// holds it, and every mouse moves the one pointer.
@@ -44,6 +46,10 @@ public:
     /// How many pixels the pointer moves for one step of the mouse.
     void SetMouseSpeed(float pixelsPerStep) { m_MouseSpeed = pixelsPerStep; }
 
+    /// The layout printed on the keyboards. US until it is set.
+    void SetLayout(KeyboardLayout layout) { m_Layout = layout; }
+    KeyboardLayout GetLayout() const { return m_Layout; }
+
     /// Whether a mouse is plugged in, for a game that draws a pointer only
     /// then.
     bool HasMouse() const;
@@ -56,12 +62,6 @@ public:
     /// False until a mouse is plugged in.
     bool GetPointerPosition(int32_t* x, int32_t* y) const override;
     bool IsKeyPressed(uint32_t key) const override;
-
-    /// The key (Keys.h) a USB key usage is, 0 for one Deki has no name for
-    /// (F1, Shift).
-    static uint32_t KeyFor(uint8_t usage);
-    /// What a USB key usage types on a US keyboard, 0 for nothing.
-    static uint32_t CharacterFor(uint8_t usage, bool shift, bool capsLock);
 
 private:
     static constexpr int kHeldKeys = 6;
@@ -77,8 +77,13 @@ private:
     void TakeKeyboard(Device& device, const UsbHidReport& report);
     void TakeMouse(Device& device, const UsbHidReport& report);
     void MovePointer();
-    void SetButton(bool down);
-    void EmitKey(uint8_t usage, uint8_t modifiers, bool down);
+    void SetButton(int button, bool down);
+    void TurnWheel();
+    /// Sends a key going down, or repeating. False for an accent, which does
+    /// not repeat.
+    bool PressKey(uint8_t usage, uint8_t modifiers);
+    void EmitKeyDown(uint32_t key, uint32_t character);
+    void EmitKeyUp(uint32_t key);
     void Emit(InputEvent& event);
     void Repeat();
 
@@ -87,7 +92,10 @@ private:
     Clock m_Clock;
     std::vector<InputEventCallback> m_Callbacks;
     std::map<uint16_t, Device> m_Devices;
+    KeyboardLayout m_Layout = KeyboardLayout::UnitedStates;
     bool m_CapsLock = false;
+    // An accent waiting for its letter.
+    TypedKey m_Accent;
 
     // The key that repeats, and when it next does.
     uint8_t m_RepeatUsage = 0;
@@ -103,7 +111,8 @@ private:
     float m_MovedX = 0.0f;
     float m_MovedY = 0.0f;
     float m_MouseSpeed = 1.0f;
-    bool m_ButtonDown = false;
+    int32_t m_Wheel = 0;
+    uint8_t m_Buttons = 0;
     bool m_Initialized = false;
 };
 

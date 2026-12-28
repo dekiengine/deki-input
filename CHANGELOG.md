@@ -13,9 +13,14 @@ alongside one that has them.
 ### Added
 - **USB keyboards and mice** (`UsbKeyboardMouseComponent`, the
   `usb_keyboard_mouse` feature) on a board whose platform has a USB host
-  driver, the ESP32-P4 first. Keys are held, repeat and type as on a US
-  keyboard; a mouse is a pointer with its left button. A driver implements
-  `IUsbHidHost`.
+  driver, the ESP32-P4 first. Keys are held, repeat and type in the layout
+  chosen, one of 23, with AltGr and accents; a mouse is a pointer. A driver
+  implements `IUsbHidHost`.
+- **Right click, middle click and the mouse wheel** as events:
+  `MouseRightButtonDown` / `Up`, `MouseMiddleButtonDown` / `Up` and
+  `MouseWheel`, with the steps turned in `InputEvent::wheel`, up positive.
+  `MouseButtonDown` and `MouseButtonUp` stay the left button's, so buttons and
+  colliders do not take a right click for a click.
 - **GPIO buttons** (`GpioButtonComponent`, the `gpio_buttons` feature, needs
   deki-gpio): a push button on a GPIO pin as a key, one component per button
   in a board's boot scene. Debounced, held for as long as the button is, and a

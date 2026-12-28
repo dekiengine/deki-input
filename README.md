@@ -101,14 +101,26 @@ be plugged in at any time, several together, and wireless ones work through
 their receiver.
 
 - Keys are down for as long as they are held, and the last one pressed repeats.
-  `character` is what a US keyboard types; other layouts are not there yet.
+- A USB keyboard does not say which country's it is, so choose its layout in
+  **Keyboard Layout**: United States, United States International, United
+  Kingdom, Spanish, Latin American, Portuguese, Brazilian, French, Belgian,
+  Swiss French, Canadian French, German, Swiss German, Italian, Danish,
+  Norwegian, Swedish, Finnish, Icelandic, Polish, Czech, Hungarian or Turkish.
+  `character` is what the key types there, AltGr and accents (´ then a is á)
+  included. The text's font needs those characters too: a **Last Character** of
+  255 has the western European ones. The euro sign and the Polish, Czech,
+  Hungarian and Turkish letters are past what a `.ttf` font takes, and need a
+  `.bdf` one.
+  A game with a setting for it calls `UsbKeyboardMouse::SetLayout`.
 - The mouse moves a pointer, held to the screen, and its left button is the
-  pointer's. The other buttons and the wheel are not reported.
+  pointer's. The right and middle buttons and the wheel send events of their
+  own (`MouseRightButtonDown`, `MouseMiddleButtonDown`, `MouseWheel`).
 - Deki draws no pointer. Draw your own at `DekiInput::GetPointerPosition`, which
   returns false until a mouse is plugged in.
 - Gamepads are not read.
 
-A driver for another chip implements `IUsbHidHost` (`UsbHidHost.h`).
+A driver for another chip implements `IUsbHidHost` (`UsbHidHost.h`), and finds a
+mouse's wheel with `UsbMouseFormat`.
 
 ## Install
 

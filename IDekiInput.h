@@ -11,6 +11,10 @@ namespace DekiInput
 // Mouse events, so one handler covers a mouse and a finger. The Touch events
 // are sent by no driver in the engine; colliders take one like the Mouse event
 // it matches, for a driver of your own that sends them.
+//
+// MouseButtonDown and MouseButtonUp are the left button, or a finger. The other
+// buttons have events of their own, so what is pressed with a click is not
+// pressed with a right click.
 enum class InputEventType
 {
     MouseMove,
@@ -21,7 +25,15 @@ enum class InputEventType
     TouchDown,
     TouchUp,
     TouchMove,
-    AppQuit  // Application quit request
+    // Application quit request
+    AppQuit,
+    MouseRightButtonDown,
+    MouseRightButtonUp,
+    // The wheel, pressed.
+    MouseMiddleButtonDown,
+    MouseMiddleButtonUp,
+    // The wheel, turned: see InputEvent::wheel.
+    MouseWheel
 };
 
 struct InputEvent
@@ -42,6 +54,10 @@ struct InputEvent
     // SetInput): "I2CKeyboard", "Trackball", "SDL3", ... Set by DekiInput as
     // it passes the event on; nullptr in a driver's own callbacks.
     const char* source = nullptr;
+
+    // How far a MouseWheel event turned the wheel, in steps: positive up, away
+    // from the user. A fine wheel gives parts of a step.
+    float wheel = 0.0f;
 };
 
 // Input event callback function type

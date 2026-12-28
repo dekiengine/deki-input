@@ -35,6 +35,7 @@ void UsbKeyboardMouseComponent::Setup(SetupCallback onComplete)
                                                              w = engine.GetScreenWidth();
                                                              h = engine.GetScreenHeight();
                                                          });
+        source->SetLayout(keyboardLayout);
         source->SetMouseSpeed(mouseSpeed);
         source->Initialize();
         ::DekiInput::DekiInput::SetInput(std::move(source), UsbKeyboardMouse::kSourceName);

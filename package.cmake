@@ -17,6 +17,8 @@ set(PACKAGE_SOURCES
     TrackballComponent.cpp
     GpioButtons.cpp
     GpioButtonComponent.cpp
+    KeyboardLayout.cpp
+    UsbMouseFormat.cpp
     UsbKeyboardMouse.cpp
     UsbKeyboardMouseComponent.cpp
 )

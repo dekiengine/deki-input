@@ -5,6 +5,7 @@
 #include <gtest/gtest.h>
 
 #include <Keys.h>
+#include <KeyboardLayout.h>
 #include <UsbKeyboardMouse.h>
 
 #include <deque>
@@ -19,6 +20,19 @@ namespace
 
 constexpr uint8_t kLeftShift = 0x02;
 constexpr uint8_t kLeftCtrl = 0x01;
+constexpr uint8_t kAltGr = 0x40;
+
+constexpr KeyboardLayout kUs = KeyboardLayout::UnitedStates;
+
+uint32_t KeyFor(uint8_t usage, KeyboardLayout layout = kUs)
+{
+    return KeyboardLayouts::KeyFor(layout, usage);
+}
+
+uint32_t CharacterFor(uint8_t usage, bool shift, bool capsLock, KeyboardLayout layout = kUs)
+{
+    return KeyboardLayouts::Type(layout, usage, shift, false, capsLock).character;
+}
 
 struct Bench
 {
@@ -66,16 +80,35 @@ struct Bench
         }
         reports.push_back(r);
     }
-    void Mouse(uint8_t buttons, int8_t dx, int8_t dy, uint16_t device = 2)
+    void Mouse(uint8_t buttons, int16_t dx, int16_t dy, int16_t wheel = 0, uint16_t device = 2)
     {
         UsbHidReport r;
         r.device = device;
         r.kind = UsbHidReport::Kind::Mouse;
-        r.length = 4;
-        r.bytes[0] = buttons;
-        r.bytes[1] = static_cast<uint8_t>(dx);
-        r.bytes[2] = static_cast<uint8_t>(dy);
+        r.buttons = buttons;
+        r.moveX = dx;
+        r.moveY = dy;
+        r.wheel = wheel;
         reports.push_back(r);
+    }
+    // One key pressed and let go.
+    void Tap(uint8_t usage, uint8_t modifiers = 0)
+    {
+        Keyboard(modifiers, { usage });
+        Keyboard(0, {});
+    }
+    // What was typed in a frame.
+    std::u16string Typed()
+    {
+        std::u16string typed;
+        for (const InputEvent& e : Frame())
+        {
+            if (e.type == InputEventType::KeyDown && e.character != 0)
+            {
+                typed += static_cast<char16_t>(e.character);
+            }
+        }
+        return typed;
     }
     void Unplug(uint16_t device)
     {
@@ -128,29 +161,31 @@ TEST(UsbKeyboard, EveryKeyOfAUsKeyboardTypesWhatIsPrintedOnIt)
     for (int usage = 0; usage < 256; ++usage)
     {
         const auto u = static_cast<uint8_t>(usage);
-        if (const uint32_t c = UsbKeyboardMouse::CharacterFor(u, false, false))
+        if (const uint32_t c = CharacterFor(u, false, false))
         {
             plain += static_cast<char>(c);
-            EXPECT_EQ(UsbKeyboardMouse::KeyFor(u), c);
-            shifted += static_cast<char>(UsbKeyboardMouse::CharacterFor(u, true, false));
+            EXPECT_EQ(KeyFor(u), c);
+            shifted += static_cast<char>(CharacterFor(u, true, false));
         }
     }
-    EXPECT_EQ(plain, "abcdefghijklmnopqrstuvwxyz1234567890 -=[]\\\\;'`,./" "/*-+1234567890.\\");
-    EXPECT_EQ(shifted, "ABCDEFGHIJKLMNOPQRSTUVWXYZ!@#$%^&*() _+{}||:\"~<>?" "/*-+1234567890.|");
+    EXPECT_EQ(plain, "abcdefghijklmnopqrstuvwxyz1234567890 -=[]\\\\;'`,./"
+                     "/*-+1234567890.\\");
+    EXPECT_EQ(shifted, "ABCDEFGHIJKLMNOPQRSTUVWXYZ!@#$%^&*() _+{}||:\"~<>?"
+                       "/*-+1234567890.|");
 
-    EXPECT_EQ(UsbKeyboardMouse::KeyFor(0x28), Keys::Enter);
-    EXPECT_EQ(UsbKeyboardMouse::KeyFor(0x58), Keys::Enter);
-    EXPECT_EQ(UsbKeyboardMouse::KeyFor(0x29), Keys::Esc);
-    EXPECT_EQ(UsbKeyboardMouse::KeyFor(0x2A), Keys::Backspace);
-    EXPECT_EQ(UsbKeyboardMouse::KeyFor(0x2B), Keys::Tab);
-    EXPECT_EQ(UsbKeyboardMouse::KeyFor(0x4C), Keys::Delete);
-    EXPECT_EQ(UsbKeyboardMouse::KeyFor(0x4F), Keys::Right);
-    EXPECT_EQ(UsbKeyboardMouse::KeyFor(0x50), Keys::Left);
-    EXPECT_EQ(UsbKeyboardMouse::KeyFor(0x51), Keys::Down);
-    EXPECT_EQ(UsbKeyboardMouse::KeyFor(0x52), Keys::Up);
+    EXPECT_EQ(KeyFor(0x28), Keys::Enter);
+    EXPECT_EQ(KeyFor(0x58), Keys::Enter);
+    EXPECT_EQ(KeyFor(0x29), Keys::Esc);
+    EXPECT_EQ(KeyFor(0x2A), Keys::Backspace);
+    EXPECT_EQ(KeyFor(0x2B), Keys::Tab);
+    EXPECT_EQ(KeyFor(0x4C), Keys::Delete);
+    EXPECT_EQ(KeyFor(0x4F), Keys::Right);
+    EXPECT_EQ(KeyFor(0x50), Keys::Left);
+    EXPECT_EQ(KeyFor(0x51), Keys::Down);
+    EXPECT_EQ(KeyFor(0x52), Keys::Up);
     // F1 and Caps Lock have no key in Deki.
-    EXPECT_EQ(UsbKeyboardMouse::KeyFor(0x3A), 0u);
-    EXPECT_EQ(UsbKeyboardMouse::KeyFor(0x39), 0u);
+    EXPECT_EQ(KeyFor(0x3A), 0u);
+    EXPECT_EQ(KeyFor(0x39), 0u);
 }
 
 TEST(UsbKeyboard, ShiftAndCapsLockChangeWhatIsTypedNotTheKey)
@@ -333,10 +368,46 @@ TEST(UsbMouse, TheLeftButtonPressesWhereThePointerHadGotTo)
     EXPECT_TRUE(e[2].pressed);
     EXPECT_EQ(e[3].type, InputEventType::MouseButtonUp);
     EXPECT_EQ(e[3].x, 210);
+}
 
-    // The right button is not the pointer's.
-    b.Mouse(2, 0, 0);
+TEST(UsbMouse, TheOtherButtonsHaveEventsOfTheirOwn)
+{
+    Bench b;
+    b.Mouse(2, 5, 0);
+    b.Mouse(2 | 1, 0, 0);
+    b.Mouse(4, 0, 0);
+    b.Mouse(0, 0, 0);
+    const auto e = b.Frame();
+    ASSERT_EQ(e.size(), 7u);
+    EXPECT_EQ(e[0].type, InputEventType::MouseMove);
+    EXPECT_FALSE(e[0].pressed);
+    EXPECT_EQ(e[1].type, InputEventType::MouseRightButtonDown);
+    EXPECT_EQ(e[1].x, 165);
+    EXPECT_TRUE(e[1].pressed);
+    EXPECT_EQ(e[2].type, InputEventType::MouseButtonDown);
+    EXPECT_EQ(e[3].type, InputEventType::MouseButtonUp);
+    EXPECT_EQ(e[4].type, InputEventType::MouseRightButtonUp);
+    EXPECT_EQ(e[5].type, InputEventType::MouseMiddleButtonDown);
+    EXPECT_EQ(e[6].type, InputEventType::MouseMiddleButtonUp);
+}
+
+TEST(UsbMouse, TheWheelsStepsInAFrameAreOneTurn)
+{
+    Bench b;
+    b.Mouse(0, 4, 0, 1);
+    b.Mouse(0, 0, 0, 2);
+    auto e = b.Frame();
+    ASSERT_EQ(e.size(), 2u);
+    EXPECT_EQ(e[0].type, InputEventType::MouseMove);
+    EXPECT_EQ(e[1].type, InputEventType::MouseWheel);
+    EXPECT_FLOAT_EQ(e[1].wheel, 3.0f);
+    EXPECT_EQ(e[1].x, 164);
     EXPECT_TRUE(b.Frame().empty());
+
+    b.Mouse(0, 0, 0, -1);
+    e = b.Frame();
+    ASSERT_EQ(e.size(), 1u);
+    EXPECT_FLOAT_EQ(e[0].wheel, -1.0f);
 }
 
 TEST(UsbMouse, UnpluggedWhilePressedItLetsGo)
@@ -364,4 +435,134 @@ TEST(UsbMouse, WithoutAScreenItWaits)
     ASSERT_TRUE(b.usb.GetPointerPosition(&x, &y));
     EXPECT_EQ(x, 55);
     EXPECT_EQ(y, 25);
+}
+
+TEST(UsbKeyboardLayouts, SpanishTypesItsLettersAndSigns)
+{
+    Bench b;
+    b.usb.SetLayout(KeyboardLayout::Spanish);
+    // The keys of ; / - and = on a US keyboard, and AltGr with 2 and E.
+    b.Tap(0x33);
+    b.Tap(0x33, kLeftShift);
+    b.Tap(0x38);
+    b.Tap(0x2D, kLeftShift);
+    b.Tap(0x2E, kLeftShift);
+    b.Tap(0x1F, kAltGr);
+    b.Tap(0x08, kAltGr);
+    EXPECT_EQ(b.Typed(), u"\u00f1\u00d1-?\u00bf@\u20ac");
+}
+
+TEST(UsbKeyboardLayouts, AnAccentGoesOnTheLetterAfterIt)
+{
+    Bench b;
+    b.usb.SetLayout(KeyboardLayout::Spanish);
+    b.Keyboard(0, { 0x34 });
+    // The accent alone types nothing, and does not repeat.
+    EXPECT_EQ(b.Typed(), u"");
+    EXPECT_TRUE(b.Frame(1000).empty());
+    b.Keyboard(0, {});
+    b.Tap(0x04);
+    b.Tap(0x04);
+    EXPECT_EQ(b.Typed(), u"\u00e1a");
+    // The two dots, over a u.
+    b.Tap(0x34, kLeftShift);
+    b.Tap(0x18);
+    EXPECT_EQ(b.Typed(), u"\u00fc");
+    // A capital: Shift is no letter.
+    b.Tap(0x34);
+    b.Keyboard(kLeftShift, {});
+    b.Tap(0x08, kLeftShift);
+    EXPECT_EQ(b.Typed(), u"\u00c9");
+    // With Space it is itself, and before a letter it does not go on, both.
+    b.Tap(0x34);
+    b.Tap(0x2C);
+    b.Tap(0x34);
+    b.Tap(0x14);
+    b.Tap(0x34);
+    b.Tap(0x34);
+    b.Tap(0x04);
+    EXPECT_EQ(b.Typed(), u"\u00b4\u00b4q\u00b4\u00b4a");
+    // An arrow drops it.
+    b.Tap(0x34);
+    b.Tap(0x50);
+    b.Tap(0x04);
+    EXPECT_EQ(b.Typed(), u"a");
+}
+
+TEST(UsbKeyboardLayouts, AKeyWithoutANameIsHeardOnlyAsItsCharacter)
+{
+    Bench b;
+    b.usb.SetLayout(KeyboardLayout::Spanish);
+    b.Keyboard(0, { 0x33 });
+    auto e = b.Frame();
+    ASSERT_EQ(e.size(), 1u);
+    EXPECT_EQ(e[0].key, 0u);
+    EXPECT_EQ(e[0].character, 0xF1u);
+    EXPECT_FALSE(b.usb.IsKeyPressed(0));
+    // It repeats like any other.
+    EXPECT_EQ(b.Frame(600).size(), 1u);
+    b.Keyboard(0, {});
+    EXPECT_TRUE(b.Frame().empty());
+}
+
+TEST(UsbKeyboardLayouts, RightAltIsAltGrOnlyWhereTheLayoutHasOne)
+{
+    Bench b;
+    b.Tap(0x14, kAltGr);
+    EXPECT_EQ(b.Typed(), u"");
+    b.usb.SetLayout(KeyboardLayout::German);
+    b.Tap(0x14, kAltGr);
+    EXPECT_EQ(b.Typed(), u"@");
+    // With Ctrl it is a shortcut.
+    b.Tap(0x14, kAltGr | kLeftCtrl);
+    EXPECT_EQ(b.Typed(), u"");
+}
+
+TEST(UsbKeyboardLayouts, AKeyIsWhatIsPrintedOnIt)
+{
+    // The key of Q on a US keyboard, and Z's.
+    EXPECT_EQ(KeyFor(0x14, KeyboardLayout::French), Keys::A);
+    EXPECT_EQ(KeyFor(0x1D, KeyboardLayout::German), Keys::Y);
+    // French digits need Shift, and their keys are the digits all the same.
+    EXPECT_EQ(CharacterFor(0x1E, false, false, KeyboardLayout::French), static_cast<uint32_t>('&'));
+    EXPECT_EQ(CharacterFor(0x1E, true, false, KeyboardLayout::French), static_cast<uint32_t>('1'));
+    EXPECT_EQ(KeyFor(0x1E, KeyboardLayout::French), Keys::Num1);
+}
+
+TEST(UsbKeyboardLayouts, CapsLockMakesLettersCapital)
+{
+    const auto caps = [](uint8_t usage, KeyboardLayout layout, bool altGr = false)
+    { return KeyboardLayouts::Type(layout, usage, false, altGr, true).character; };
+    EXPECT_EQ(caps(0x33, KeyboardLayout::Spanish), 0xD1u);
+    EXPECT_EQ(caps(0x2D, KeyboardLayout::Spanish), static_cast<uint32_t>('\''));
+    // A Turkish i keeps its dot, and the one without stays without.
+    EXPECT_EQ(caps(0x34, KeyboardLayout::Turkish), 0x130u);
+    EXPECT_EQ(caps(0x0C, KeyboardLayout::Turkish), static_cast<uint32_t>('I'));
+    // Swiss: the key's Shift is another letter.
+    EXPECT_EQ(caps(0x2F, KeyboardLayout::SwissGerman), 0xDCu);
+    EXPECT_EQ(caps(0x04, KeyboardLayout::Polish, true), 0x104u);
+    EXPECT_EQ(caps(0x1F, KeyboardLayout::Czech), 0x11Au);
+}
+
+TEST(UsbKeyboardLayouts, EveryLayoutHasTheAlphabetAndTheDigits)
+{
+    for (int i = 0; i <= static_cast<int>(KeyboardLayout::Turkish); ++i)
+    {
+        const auto layout = static_cast<KeyboardLayout>(i);
+        std::string found(127, ' ');
+        for (int usage = 4; usage < 0x54; ++usage)
+        {
+            for (const bool shift : { false, true })
+            {
+                const uint32_t c = CharacterFor(static_cast<uint8_t>(usage), shift, false, layout);
+                if (c != 0 && c < 127)
+                {
+                    found[c] = static_cast<char>(c);
+                }
+            }
+        }
+        EXPECT_EQ(found.substr('0', 10), "0123456789") << i;
+        EXPECT_EQ(found.substr('A', 26), "ABCDEFGHIJKLMNOPQRSTUVWXYZ") << i;
+        EXPECT_EQ(found.substr('a', 26), "abcdefghijklmnopqrstuvwxyz") << i;
+    }
 }

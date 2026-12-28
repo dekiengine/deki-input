@@ -4,6 +4,7 @@
 #include <deki/Time.h>
 
 #include <algorithm>
+#include <iterator>
 #include <utility>
 
 namespace DekiInput
@@ -17,21 +18,23 @@ constexpr uint32_t kRepeatEveryMs = 33;
 
 // USB key usages (HID Usage Tables, page 7).
 constexpr uint8_t kUsageTooManyKeys = 0x01;
-constexpr uint8_t kUsageA = 0x04;
-constexpr uint8_t kUsageZ = 0x1D;
-constexpr uint8_t kUsage1 = 0x1E;
-constexpr uint8_t kUsage0 = 0x27;
-constexpr uint8_t kUsageMinus = 0x2D;
-constexpr uint8_t kUsageSlash = 0x38;
 constexpr uint8_t kUsageCapsLock = 0x39;
-constexpr uint8_t kUsagePadDivide = 0x54;
-constexpr uint8_t kUsagePadEnter = 0x58;
-constexpr uint8_t kUsagePadDot = 0x63;
-constexpr uint8_t kUsageExtraBackslash = 0x64;
 
 // Left and right of each: Ctrl, Shift, Alt and the Windows key.
 constexpr uint8_t kShift = 0x22;
 constexpr uint8_t kShortcut = 0x11 | 0x44 | 0x88;
+constexpr uint8_t kRightAlt = 0x40;
+
+// The buttons Deki has events for, by their bit in a report.
+constexpr struct
+{
+    InputEventType down;
+    InputEventType up;
+} kButtonEvents[] = {
+    { InputEventType::MouseButtonDown, InputEventType::MouseButtonUp },
+    { InputEventType::MouseRightButtonDown, InputEventType::MouseRightButtonUp },
+    { InputEventType::MouseMiddleButtonDown, InputEventType::MouseMiddleButtonUp },
+};
 
 IUsbHidHost* s_Current = nullptr;
 
@@ -57,53 +60,6 @@ void SetCurrent(IUsbHidHost* host)
 
 }  // namespace UsbHidHost
 
-uint32_t UsbKeyboardMouse::CharacterFor(uint8_t usage, bool shift, bool capsLock)
-{
-    if (usage >= kUsageA && usage <= kUsageZ)
-    {
-        return static_cast<uint32_t>((shift != capsLock ? 'A' : 'a') + (usage - kUsageA));
-    }
-    if (usage >= kUsage1 && usage <= kUsage0)
-    {
-        return static_cast<uint8_t>((shift ? "!@#$%^&*()" : "1234567890")[usage - kUsage1]);
-    }
-    if (usage >= kUsageMinus && usage <= kUsageSlash)
-    {
-        // The backslash twice: a US keyboard's and an ISO one's share a place.
-        return static_cast<uint8_t>((shift ? "_+{}||:\"~<>?" : "-=[]\\\\;'`,./")[usage - kUsageMinus]);
-    }
-    // The number pad, as with Num Lock on.
-    if (usage >= kUsagePadDivide && usage <= kUsagePadDot && usage != kUsagePadEnter)
-    {
-        return static_cast<uint8_t>("/*-+ 1234567890."[usage - kUsagePadDivide]);
-    }
-    switch (usage)
-    {
-        case 0x2C: return ' ';
-        case kUsageExtraBackslash: return shift ? '|' : '\\';
-        default: return 0;
-    }
-}
-
-uint32_t UsbKeyboardMouse::KeyFor(uint8_t usage)
-{
-    switch (usage)
-    {
-        case 0x28:
-        case kUsagePadEnter: return Keys::Enter;
-        case 0x29: return Keys::Esc;
-        case 0x2A: return Keys::Backspace;
-        case 0x2B: return Keys::Tab;
-        case 0x4C: return Keys::Delete;
-        case 0x4F: return Keys::Right;
-        case 0x50: return Keys::Left;
-        case 0x51: return Keys::Down;
-        case 0x52: return Keys::Up;
-        // A key that types is what it types without Shift.
-        default: return CharacterFor(usage, false, false);
-    }
-}
-
 UsbKeyboardMouse::UsbKeyboardMouse(TakeReport take, ScreenSize screen, Clock clock)
     : m_Take(std::move(take)),
       m_Screen(std::move(screen)),
@@ -127,7 +83,9 @@ void UsbKeyboardMouse::Shutdown()
     m_Callbacks.clear();
     m_Devices.clear();
     m_RepeatUsage = 0;
-    m_ButtonDown = false;
+    m_Accent = {};
+    m_Wheel = 0;
+    m_Buttons = 0;
 }
 
 void UsbKeyboardMouse::RegisterEventCallback(const InputEventCallback& callback)
@@ -167,7 +125,7 @@ bool UsbKeyboardMouse::IsKeyPressed(uint32_t key) const
     {
         for (const uint8_t usage : device.held)
         {
-            if (usage != 0 && KeyFor(usage) == key)
+            if (usage != 0 && KeyboardLayouts::KeyFor(m_Layout, usage) == key)
             {
                 return true;
             }
@@ -194,8 +152,9 @@ void UsbKeyboardMouse::Update()
                 continue;
             }
             // What it held is let go, as if by its last report.
+            report = {};
+            report.device = gone->first;
             report.length = sizeof(report.bytes);
-            std::fill(std::begin(report.bytes), std::end(report.bytes), static_cast<uint8_t>(0));
             if (gone->second.isMouse)
             {
                 TakeMouse(gone->second, report);
@@ -204,7 +163,7 @@ void UsbKeyboardMouse::Update()
             {
                 TakeKeyboard(gone->second, report);
             }
-            m_Devices.erase(report.device);
+            m_Devices.erase(gone);
             continue;
         }
         Device& device = m_Devices[report.device];
@@ -219,6 +178,7 @@ void UsbKeyboardMouse::Update()
         }
     }
     MovePointer();
+    TurnWheel();
     Repeat();
 }
 
@@ -253,9 +213,10 @@ void UsbKeyboardMouse::TakeKeyboard(Device& device, const UsbHidReport& report)
             m_RepeatUsage = 0;
         }
         // Another key or keyboard may still hold the same one (both Enters).
-        if (!IsKeyPressed(KeyFor(usage)))
+        const uint32_t key = KeyboardLayouts::KeyFor(m_Layout, usage);
+        if (key != 0 && !IsKeyPressed(key))
         {
-            EmitKey(usage, device.modifiers, false);
+            EmitKeyUp(key);
         }
     }
     for (const uint8_t usage : now)
@@ -269,12 +230,13 @@ void UsbKeyboardMouse::TakeKeyboard(Device& device, const UsbHidReport& report)
             m_CapsLock = !m_CapsLock;
             continue;
         }
-        if (KeyFor(usage) == 0)
+        // F1, say.
+        if (KeyboardLayouts::KeyFor(m_Layout, usage) == 0 &&
+            KeyboardLayouts::Type(m_Layout, usage, false, false, false).character == 0)
         {
             continue;
         }
-        EmitKey(usage, device.modifiers, true);
-        m_RepeatUsage = usage;
+        m_RepeatUsage = PressKey(usage, device.modifiers) ? usage : 0;
         m_RepeatDevice = report.device;
         m_RepeatAtMs = m_Clock() + kRepeatDelayMs;
     }
@@ -294,25 +256,30 @@ void UsbKeyboardMouse::Repeat()
     // From now, not from when it was due: a long frame gives one repeat, not
     // a burst of them.
     m_RepeatAtMs = now + kRepeatEveryMs;
-    EmitKey(m_RepeatUsage, m_Devices[m_RepeatDevice].modifiers, true);
+    PressKey(m_RepeatUsage, m_Devices[m_RepeatDevice].modifiers);
 }
 
 void UsbKeyboardMouse::TakeMouse(Device& device, const UsbHidReport& report)
 {
-    if (report.length < 3)
+    m_MovedX += static_cast<float>(report.moveX) * m_MouseSpeed;
+    m_MovedY += static_cast<float>(report.moveY) * m_MouseSpeed;
+    m_Wheel += report.wheel;
+    device.buttons = report.buttons;
+    // A button is down while any mouse holds it.
+    uint8_t held = 0;
+    for (const auto& [id, other] : m_Devices)
     {
-        return;
+        held |= other.buttons;
     }
-    m_MovedX += static_cast<float>(static_cast<int8_t>(report.bytes[1])) * m_MouseSpeed;
-    m_MovedY += static_cast<float>(static_cast<int8_t>(report.bytes[2])) * m_MouseSpeed;
-    device.buttons = report.bytes[0];
-    const bool down = std::any_of(m_Devices.begin(), m_Devices.end(),
-                                  [](const auto& d) { return d.second.isMouse && (d.second.buttons & 1) != 0; });
-    if (down != m_ButtonDown)
+    for (int button = 0; button < static_cast<int>(std::size(kButtonEvents)); ++button)
     {
-        // Pressed where the pointer had got to.
-        MovePointer();
-        SetButton(down);
+        const uint8_t bit = 1 << button;
+        if ((held & bit) != (m_Buttons & bit))
+        {
+            // Pressed where the pointer had got to.
+            MovePointer();
+            SetButton(button, (held & bit) != 0);
+        }
     }
 }
 
@@ -350,36 +317,96 @@ void UsbKeyboardMouse::MovePointer()
     event.type = InputEventType::MouseMove;
     event.x = m_X;
     event.y = m_Y;
-    event.pressed = m_ButtonDown;
+    event.pressed = (m_Buttons & 1) != 0;
     Emit(event);
 }
 
-void UsbKeyboardMouse::SetButton(bool down)
+void UsbKeyboardMouse::SetButton(int button, bool down)
 {
-    m_ButtonDown = down;
+    m_Buttons ^= 1 << button;
     InputEvent event{};
-    event.type = down ? InputEventType::MouseButtonDown : InputEventType::MouseButtonUp;
+    event.type = down ? kButtonEvents[button].down : kButtonEvents[button].up;
     event.x = m_X;
     event.y = m_Y;
     event.pressed = down;
     Emit(event);
 }
 
-void UsbKeyboardMouse::EmitKey(uint8_t usage, uint8_t modifiers, bool down)
+void UsbKeyboardMouse::TurnWheel()
 {
-    InputEvent event{};
-    event.type = down ? InputEventType::KeyDown : InputEventType::KeyUp;
-    event.key = KeyFor(usage);
-    event.pressed = down;
-    if (event.key == 0)
+    // Turned over something: that waits for a pointer.
+    if (m_Wheel == 0 || !m_Placed)
     {
         return;
     }
-    // Ctrl+C is a shortcut, not a typed c.
-    if (down && (modifiers & kShortcut) == 0)
+    InputEvent event{};
+    event.type = InputEventType::MouseWheel;
+    event.x = m_X;
+    event.y = m_Y;
+    event.wheel = static_cast<float>(m_Wheel);
+    m_Wheel = 0;
+    Emit(event);
+}
+
+bool UsbKeyboardMouse::PressKey(uint8_t usage, uint8_t modifiers)
+{
+    const uint32_t key = KeyboardLayouts::KeyFor(m_Layout, usage);
+    // AltGr types; any other Alt, Ctrl or Windows key makes a shortcut, and
+    // Ctrl+C is not a typed c.
+    const uint8_t altGr = KeyboardLayouts::HasAltGr(m_Layout) ? modifiers & kRightAlt : 0;
+    TypedKey typed;
+    if ((modifiers & kShortcut & ~altGr) == 0)
     {
-        event.character = CharacterFor(usage, (modifiers & kShift) != 0, m_CapsLock);
+        typed = KeyboardLayouts::Type(m_Layout, usage, (modifiers & kShift) != 0, altGr != 0, m_CapsLock);
     }
+
+    const TypedKey accent = std::exchange(m_Accent, {});
+    if (typed.accent != 0 && accent.accent == 0)
+    {
+        m_Accent = typed;
+        EmitKeyDown(key, 0);
+        return false;
+    }
+    if (accent.accent != 0 && typed.character == ' ')
+    {
+        typed.character = accent.character;
+    }
+    else if (accent.accent != 0 && typed.character != 0)
+    {
+        const uint32_t letter = typed.accent == 0 ? KeyboardLayouts::AccentedLetter(accent.accent, typed.character) : 0;
+        if (letter != 0)
+        {
+            typed.character = letter;
+        }
+        else
+        {
+            // Not a letter it goes on: both, one after the other.
+            EmitKeyDown(0, accent.character);
+        }
+    }
+    EmitKeyDown(key, typed.character);
+    return typed.accent == 0;
+}
+
+void UsbKeyboardMouse::EmitKeyDown(uint32_t key, uint32_t character)
+{
+    if (key == 0 && character == 0)
+    {
+        return;
+    }
+    InputEvent event{};
+    event.type = InputEventType::KeyDown;
+    event.key = key;
+    event.pressed = true;
+    event.character = character;
+    Emit(event);
+}
+
+void UsbKeyboardMouse::EmitKeyUp(uint32_t key)
+{
+    InputEvent event{};
+    event.type = InputEventType::KeyUp;
+    event.key = key;
     Emit(event);
 }
 

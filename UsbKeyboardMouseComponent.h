@@ -4,6 +4,7 @@
 #include <deki/SetupComponent.h>
 #include <deki/reflection/Property.h>
 #include "InputApi.h"
+#include "KeyboardLayout.h"
 
 namespace DekiInput
 {
@@ -28,6 +29,10 @@ public:
                  "with a reset pin")
     DEKI_RANGE(-1, 54)
     int32_t hubResetPin = -1;
+
+    DEKI_EXPORT
+    DEKI_TOOLTIP("The layout printed on the keyboard. A USB keyboard does not say which one it has")
+    KeyboardLayout keyboardLayout = KeyboardLayout::UnitedStates;
 
     DEKI_EXPORT
     DEKI_TOOLTIP("How many pixels the pointer moves for one step of the mouse")
