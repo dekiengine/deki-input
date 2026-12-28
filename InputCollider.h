@@ -89,6 +89,12 @@ public:
     std::vector<PointerCallback> onPointerExit;
     std::vector<PointerCallback> onPointerMove;
 
+    /// The mouse wheel turned over the collider: how many steps, positive up,
+    /// away from the user. Returns true when it used the turn. Otherwise, such
+    /// as a list already at its end, what is around it gets the turn.
+    using WheelCallback = std::function<bool(float steps)>;
+    std::vector<WheelCallback> onWheel;
+
     // --- Public API ---
 
     InputCollider();
@@ -102,6 +108,10 @@ public:
     /// tracks pointer state and fires the callbacks. Returns true when the
     /// event was handled (the hit test passed and callbacks fired).
     bool ProcessInput(float x, float y, bool down, bool move, bool up);
+
+    /// The wheel turned `steps` at a point in world units. Returns true when a
+    /// callback used it. While a drag is under way the wheel does nothing.
+    bool ProcessWheel(float x, float y, float steps);
 
     /// Resets pressed and hover state and fires onPointerUp/onPointerExit so
     /// components can clean up. ScrollComponent calls it when it takes a drag

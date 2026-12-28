@@ -102,6 +102,20 @@ bool InputCollider::ProcessInput(float x, float y, bool down, bool move, bool up
     return handled;
 }
 
+bool InputCollider::ProcessWheel(float x, float y, float steps)
+{
+    if (onWheel.empty() || InputDispatch::IsGestureClaimed() || !HitTest(x, y))
+    {
+        return false;
+    }
+    bool used = false;
+    for (const auto& callback : onWheel)
+    {
+        used = (callback && callback(steps)) || used;
+    }
+    return used;
+}
+
 void InputCollider::CancelInput()
 {
     bool wasPressed = m_Pressed;

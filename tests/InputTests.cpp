@@ -429,3 +429,31 @@ TEST(InputTextTyping, PastedTextHasNoKeys)
                           });
     EXPECT_EQ(text, "a b c\nd\ne\n\nf");
 }
+
+TEST_F(GestureFixture, TheWheelReachesACollidersCallbacksWhileOverIt)
+{
+    Box box(10.0f, 4.0f);
+    EXPECT_FALSE(box.collider->ProcessWheel(0.0f, 0.0f, 1.0f));  // nobody listens
+
+    float turned = 0.0f;
+    bool use = true;
+    box.collider->onWheel.push_back(
+        [&](float steps)
+        {
+            turned += steps;
+            return use;
+        });
+    EXPECT_TRUE(box.collider->ProcessWheel(4.0f, 1.0f, -1.5f));
+    EXPECT_FLOAT_EQ(turned, -1.5f);
+    EXPECT_FALSE(box.collider->ProcessWheel(6.0f, 0.0f, 1.0f));  // beside it
+    EXPECT_FLOAT_EQ(turned, -1.5f);
+
+    use = false;
+    EXPECT_FALSE(box.collider->ProcessWheel(0.0f, 0.0f, 1.0f));  // heard, not used
+
+    int drag = 0;
+    InputDispatch::ClaimGesture(&drag);
+    turned = 0.0f;
+    EXPECT_FALSE(box.collider->ProcessWheel(0.0f, 0.0f, 1.0f));
+    EXPECT_FLOAT_EQ(turned, 0.0f);
+}

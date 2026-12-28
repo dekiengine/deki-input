@@ -21,6 +21,11 @@ alongside one that has them.
   `MouseWheel`, with the steps turned in `InputEvent::wheel`, up positive.
   `MouseButtonDown` and `MouseButtonUp` stay the left button's, so buttons and
   colliders do not take a right click for a click.
+- **An Input Collider hears the wheel** (`onWheel`, `ProcessWheel`): the
+  innermost one under the pointer first, then what is around it until one uses
+  the turn. Lists scroll with it.
+- **The editor's Play view sends right click, middle click and the wheel**,
+  with an engine that has `deki/HostMouse.h`.
 - **GPIO buttons** (`GpioButtonComponent`, the `gpio_buttons` feature, needs
   deki-gpio): a push button on a GPIO pin as a key, one component per button
   in a board's boot scene. Debounced, held for as long as the button is, and a

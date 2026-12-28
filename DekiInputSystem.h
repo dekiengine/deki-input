@@ -73,6 +73,11 @@ private:
     // innermost (frontmost) elements take priority over their parents.
     // Returns true when a collider with consumeInput=true handled it.
     bool DispatchToObject(Deki::Object* obj, float x, float y, bool down, bool move, bool up);
+
+    // Offers a turn of the wheel to the colliders under the pointer, children
+    // first and the later of two siblings first, as it is drawn on top. The
+    // first that uses it ends it.
+    static bool DispatchWheelToObject(Deki::Object* obj, float x, float y, float steps);
 };
 
 }  // namespace DekiInput

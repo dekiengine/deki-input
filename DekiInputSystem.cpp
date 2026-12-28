@@ -1,6 +1,7 @@
 #include "DekiInputSystem.h"
 #include "InputCollider.h"
 #include <deki/Engine.h>
+#include <deki/HostMouse.h>
 #include <deki/Object.h>
 #include <deki/Scene.h>
 #include <deki/SceneSystem.h>
@@ -120,6 +121,25 @@ public:
         m_Callback(event);
     }
 
+    // What the pointer does beside moving and the left button.
+    void SendOther(InputEventType type, int32_t x, int32_t y, bool pressed, float wheel)
+    {
+        m_X = x;
+        m_Y = y;
+        m_Known = true;
+        if (!m_Callback)
+        {
+            return;
+        }
+        InputEvent event{};
+        event.type = type;
+        event.x = x;
+        event.y = y;
+        event.pressed = pressed;
+        event.wheel = wheel;
+        m_Callback(event);
+    }
+
 private:
     InputEventCallback m_Callback;
     int32_t m_X = 0, m_Y = 0;
@@ -127,6 +147,40 @@ private:
 };
 
 constexpr const char* kInjectedPointerName = "Injected pointer";
+
+InjectedPointer* TheInjectedPointer()
+{
+    auto* driver = DekiInput::GetInput(kInjectedPointerName);
+    if (!driver)
+    {
+        DekiInput::SetInput(std::make_unique<InjectedPointer>(), kInjectedPointerName);
+        driver = DekiInput::GetInput(kInjectedPointerName);
+    }
+    return static_cast<InjectedPointer*>(driver);
+}
+
+#ifdef DEKI_EDITOR
+// The Play view's right and middle button, and its wheel.
+void OnHostMouseButton(Deki::HostMouse::Button button, int32_t x, int32_t y, bool down)
+{
+    if (InjectedPointer* pointer = TheInjectedPointer())
+    {
+        const bool right = button == Deki::HostMouse::Button::Right;
+        const InputEventType type =
+            right ? (down ? InputEventType::MouseRightButtonDown : InputEventType::MouseRightButtonUp)
+                  : (down ? InputEventType::MouseMiddleButtonDown : InputEventType::MouseMiddleButtonUp);
+        pointer->SendOther(type, x, y, down, 0.0f);
+    }
+}
+
+void OnHostMouseWheel(int32_t x, int32_t y, float steps)
+{
+    if (InjectedPointer* pointer = TheInjectedPointer())
+    {
+        pointer->SendOther(InputEventType::MouseWheel, x, y, false, steps);
+    }
+}
+#endif
 
 // Sticks fed by DispatchStick(): a host's gamepad (the editor's Play view).
 class InjectedSticks : public IDekiInput
@@ -190,12 +244,22 @@ void DekiInputSystem::Initialize()
 
     // Register callback on DekiInput to receive input events
     DekiInput::RegisterEventCallback([this](const InputEvent& event) { OnInputEvent(event); });
+#ifdef DEKI_EDITOR
+    Deki::HostMouse::SetHandler({ &OnHostMouseButton, &OnHostMouseWheel });
+#endif
 
     m_Initialized = true;
 }
 
 void DekiInputSystem::Shutdown()
 {
+#ifdef DEKI_EDITOR
+    if (Deki::HostMouse::GetHandler().wheel == &OnHostMouseWheel)
+    {
+        Deki::HostMouse::SetHandler({});
+    }
+#endif
+
     // Clear callbacks BEFORE DLL unload — the std::function objects in
     // DekiInput::s_GlobalCallbacks hold lambdas whose code lives
     // in this DLL. After FreeLibrary, those function pointers are stale
@@ -257,17 +321,12 @@ bool DekiInputSystem::WantsText() const
 
 bool DekiInputSystem::DispatchPointer(int32_t screenX, int32_t screenY, bool down, bool move, bool up)
 {
-    auto* driver = DekiInput::GetInput(kInjectedPointerName);
-    if (!driver)
+    InjectedPointer* pointer = TheInjectedPointer();
+    if (!pointer)
     {
-        DekiInput::SetInput(std::make_unique<InjectedPointer>(), kInjectedPointerName);
-        driver = DekiInput::GetInput(kInjectedPointerName);
-        if (!driver)
-        {
-            return false;
-        }
+        return false;
     }
-    static_cast<InjectedPointer*>(driver)->Send(screenX, screenY, down, move, up);
+    pointer->Send(screenX, screenY, down, move, up);
     return true;
 }
 
@@ -307,7 +366,9 @@ void DekiInputSystem::OnInputEvent(const InputEvent& event)
     bool isMove = (event.type == InputEventType::MouseMove || event.type == InputEventType::TouchMove);
     bool isUp = (event.type == InputEventType::MouseButtonUp || event.type == InputEventType::TouchUp);
 
-    if (!isDown && !isMove && !isUp)
+    const bool isWheel = event.type == InputEventType::MouseWheel;
+
+    if (!isDown && !isMove && !isUp && !isWheel)
     {
         return;
     }
@@ -325,6 +386,19 @@ void DekiInputSystem::OnInputEvent(const InputEvent& event)
                            worldX, worldY);
     }
 #endif
+
+    if (isWheel)
+    {
+        const auto& objects = scene->GetObjects();
+        for (size_t i = objects.size(); i-- > 0;)
+        {
+            if (DispatchWheelToObject(objects[i], worldX, worldY, event.wheel))
+            {
+                break;
+            }
+        }
+        return;
+    }
 
     DispatchInput(scene, worldX, worldY, isDown, isMove, isUp);
 }
@@ -427,6 +501,34 @@ bool DekiInputSystem::DispatchToObject(Deki::Object* obj, float x, float y, bool
 #endif
 
     return childConsumed;
+}
+
+bool DekiInputSystem::DispatchWheelToObject([[maybe_unused]] Deki::Object* obj, [[maybe_unused]] float x,
+                                            [[maybe_unused]] float y, [[maybe_unused]] float steps)
+{
+#if !defined(DEKI_PACKAGE_FEATURES_CONFIGURED) || defined(DEKI_FEATURE_INPUT)
+    if (!obj || !obj->IsActive())
+    {
+        return false;
+    }
+    const auto& children = obj->GetChildren();
+    for (size_t i = children.size(); i-- > 0;)
+    {
+        if (DispatchWheelToObject(children[i], x, y, steps))
+        {
+            return true;
+        }
+    }
+    for (Deki::Component* comp : obj->GetComponents())
+    {
+        if (comp->GetType() == ::Deki::TypeId<InputCollider>() ||
+            comp->GetBaseType() == ::Deki::TypeId<InputCollider>())
+        {
+            return static_cast<InputCollider*>(comp)->ProcessWheel(x, y, steps);
+        }
+    }
+#endif
+    return false;
 }
 
 }  // namespace DekiInput
