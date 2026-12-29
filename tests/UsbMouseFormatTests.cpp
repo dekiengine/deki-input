@@ -38,7 +38,12 @@ const Bytes kReceiver = {
 const Bytes kTablet = { 0x05, 0x01, 0x09, 0x02, 0xA1, 0x01, 0x09, 0x30, 0x09, 0x31, 0x16, 0x00,
                         0x00, 0x26, 0xFF, 0x7F, 0x75, 0x10, 0x95, 0x02, 0x81, 0x02, 0xC0 };
 
-UsbHidReport Take(const UsbMouseFormat& format, const Bytes& report)
+// 16-bit movement and no report ids.
+const Bytes kWide = { 0x05, 0x01, 0x09, 0x02, 0xA1, 0x01, 0x05, 0x09, 0x19, 0x01, 0x29, 0x08, 0x95, 0x08, 0x75,
+                      0x01, 0x81, 0x02, 0x05, 0x01, 0x09, 0x30, 0x09, 0x31, 0x75, 0x10, 0x95, 0x02, 0x81, 0x06,
+                      0x09, 0x38, 0x75, 0x08, 0x95, 0x01, 0x81, 0x06, 0xC0 };
+
+UsbHidReport Take(UsbMouseFormat& format, const Bytes& report)
 {
     UsbHidReport out;
     EXPECT_TRUE(format.Translate(report.data(), report.size(), out));
@@ -50,7 +55,7 @@ UsbHidReport Take(const UsbMouseFormat& format, const Bytes& report)
 
 TEST(UsbMouseFormat, StartsAsTheBootFormat)
 {
-    const UsbMouseFormat format;
+    UsbMouseFormat format;
     EXPECT_FALSE(format.HasWheel());
     // What comes after the movement is the mouse's own business there.
     const auto out = Take(format, { 0x02, 5, 0xFB, 9 });
@@ -99,6 +104,35 @@ TEST(UsbMouseFormat, WhatItCannotFollowStaysTheBootFormat)
     ASSERT_TRUE(format.Read(kReceiver.data(), kReceiver.size()));
     EXPECT_FALSE(format.Read(kTablet.data(), kTablet.size()));
     EXPECT_EQ(Take(format, { 1, 3, 4 }).moveX, 3);
+}
+
+// Seen on a mouse plugged into an ESP32-P4-PC: it said yes to its own format
+// and sent four bytes, and none of them reached the game.
+TEST(UsbMouseFormat, AMouseThatStaysInTheBootFormatIsReadInIt)
+{
+    for (const Bytes& description : { kReceiver, kWide })
+    {
+        UsbMouseFormat format;
+        ASSERT_TRUE(format.Read(description.data(), description.size()));
+        const auto moved = Take(format, { 0x00, 0xFF, 0x07, 0x00 });
+        EXPECT_EQ(moved.moveX, -1);
+        EXPECT_EQ(moved.moveY, 7);
+        EXPECT_EQ(moved.wheel, 0);
+        // The left and right buttons look like report ids from now on.
+        EXPECT_EQ(Take(format, { 0x01, 0x02, 0x00, 0x00 }).buttons, 1);
+        const auto turned = Take(format, { 0x02, 0x00, 0x00, 0xFF });
+        EXPECT_EQ(turned.buttons, 2);
+        EXPECT_EQ(turned.wheel, -1);
+        // Another mouse on the same port starts anew.
+        ASSERT_TRUE(format.Read(description.data(), description.size()));
+        EXPECT_TRUE(format.HasWheel());
+    }
+    UsbMouseFormat wide;
+    ASSERT_TRUE(wide.Read(kWide.data(), kWide.size()));
+    const auto own = Take(wide, { 0x01, 0x2C, 0x01, 0xFE, 0xFF, 0x01 });
+    EXPECT_EQ(own.moveX, 300);
+    EXPECT_EQ(own.moveY, -2);
+    EXPECT_EQ(own.wheel, 1);
 }
 
 TEST(UsbMouseFormat, AShortReportOrABrokenDescriptorReadsNothingPastItsEnd)

@@ -69,17 +69,26 @@ struct Local
 constexpr uint32_t kMaxReportBits = 64 * 8;
 constexpr uint32_t kMaxFieldBits = 32;
 
+constexpr uint16_t kBootBytes = 3;
+
 }  // namespace
 
 UsbMouseFormat::UsbMouseFormat()
+    : m_Fields(BootFields())
 {
-    // The boot format: a byte of buttons, one right, one down.
+}
+
+UsbMouseFormat::Fields UsbMouseFormat::BootFields()
+{
+    // A byte of buttons, one right, one down.
+    Fields fields;
     for (int i = 0; i < kButtons; ++i)
     {
-        m_Fields.buttons[i] = { static_cast<uint16_t>(i), 1 };
+        fields.buttons[i] = { static_cast<uint16_t>(i), 1 };
     }
-    m_Fields.x = { 8, 8 };
-    m_Fields.y = { 16, 8 };
+    fields.x = { 8, 8 };
+    fields.y = { 16, 8 };
+    return fields;
 }
 
 bool UsbMouseFormat::Read(const uint8_t* descriptor, size_t length)
@@ -224,14 +233,29 @@ int32_t UsbMouseFormat::Value(const uint8_t* report, Field field)
     return static_cast<int32_t>(value);
 }
 
-bool UsbMouseFormat::Translate(const uint8_t* report, size_t length, UsbHidReport& out) const
+bool UsbMouseFormat::Translate(const uint8_t* report, size_t length, UsbHidReport& out)
 {
+    const auto tooShort = [&]()
+    { return length * 8 < static_cast<size_t>(std::max(m_Fields.x.at + m_Fields.x.bits, m_Fields.y.at + m_Fields.y.bits)); };
+    // No report has the id 0, and none ends before its movement.
+    if (!m_SpeaksBoot && length >= kBootBytes && (m_ReportId != 0 ? report[0] == 0 : tooShort()))
+    {
+        m_SpeaksBoot = true;
+        m_ReportId = 0;
+        m_Fields = BootFields();
+        if (length > kBootBytes)
+        {
+            // Not in the standard, which leaves what follows to the maker:
+            // the wheel, in every mouse that sends it.
+            m_Fields.wheel = { kBootBytes * 8, 8 };
+        }
+    }
     if (m_ReportId != 0 && (length == 0 || report[0] != m_ReportId))
     {
         return false;
     }
     const auto read = [&](Field field) { return field.at + field.bits <= length * 8 ? Value(report, field) : 0; };
-    if (length * 8 < static_cast<size_t>(std::max(m_Fields.x.at + m_Fields.x.bits, m_Fields.y.at + m_Fields.y.bits)))
+    if (tooShort())
     {
         return false;
     }
