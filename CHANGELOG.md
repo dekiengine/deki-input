@@ -8,6 +8,14 @@ breaking change bumps the minor across the editor, the engine and every
 package together, so a package with no changes of its own is still released
 alongside one that has them.
 
+## Unreleased
+
+### Added
+- **Pinching with two fingers** as an event, `Pinch`: how much farther apart they
+  are (`InputEvent::pinch`) and where the middle between them is. Sent by
+  deki-sdl3-integration, in a browser on a phone or a tablet too.
+- `InputEvent::touch` tells a finger from a mouse where a driver has both.
+
 ## 0.72.0
 
 ### Added

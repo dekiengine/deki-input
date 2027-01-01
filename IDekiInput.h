@@ -33,7 +33,10 @@ enum class InputEventType
     MouseMiddleButtonDown,
     MouseMiddleButtonUp,
     // The wheel, turned: see InputEvent::wheel.
-    MouseWheel
+    MouseWheel,
+    // Two fingers on the screen: see InputEvent::pinch. The first of them still
+    // sends its Mouse events.
+    Pinch
 };
 
 struct InputEvent
@@ -58,6 +61,16 @@ struct InputEvent
     // How far a MouseWheel event turned the wheel, in steps: positive up, away
     // from the user. A fine wheel gives parts of a step.
     float wheel = 0.0f;
+
+    // How much farther apart the two fingers of a Pinch event are than at the
+    // one before it: 1.1 is a tenth farther. `x` and `y` are the middle between
+    // them, which moves with them. `pressed` is true from the second finger's
+    // touch, where this is 1, until one is lifted, which is the last event.
+    float pinch = 1.0f;
+
+    // A Mouse event that a finger made, where the driver can have both (SDL3).
+    // A finger has no place while it is off the screen, so nothing is under it.
+    bool touch = false;
 };
 
 // Input event callback function type
