@@ -84,7 +84,7 @@ window.addEventListener('load', function () {
  <tbody>
  <tr id="projectrow">
   <td id="projectalign">
-   <div id="projectname">deki-input<span id="projectnumber">&#160;0.71.1</span>
+   <div id="projectname">deki-input<span id="projectnumber">&#160;0.72.0</span>
    </div>
    <div id="projectbrief">Deki 包参考</div>
   </td>
@@ -142,7 +142,7 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('index.html',''
 <img src="deki-input.png" alt=""/>
 </div>
     <p>输入分发和碰撞检测。将指针/触摸/按键事件分发给需要它们的组件，并读取模拟摇杆指向的方向。</p>
-<p>仓库：<a href="https://github.com/dekiengine/deki-input">github.com/dekiengine/deki-input</a> · 最新版本：0.71.1 · 需要引擎 0.70.0 或更高版本</p>
+<p>仓库：<a href="https://github.com/dekiengine/deki-input">github.com/dekiengine/deki-input</a> · 最新版本：0.72.0 · 需要引擎 0.72.0 或更高版本</p>
 <p>使用 <span class="tt">DekiEditor --packages-add deki-input &lt;project&gt;</span> 或通过包管理器安装。引擎自身的组件和 C++ API 见 <a href="https://dekiengine.github.io/docs/zh/">Deki 文档</a>。</p>
 <p>在编辑器中显示为 **Input**。</p>
 <h1 class="doxsection"><a class="anchor" id="components"></a>
@@ -158,6 +158,8 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('index.html',''
 <td class="markdownTableBodyNone"><a class="el" href="#c-inputcollider" title="InputCollider">InputCollider</a>  </td><td class="markdownTableBodyNone">输入  </td><td class="markdownTableBodyNone">指针和触摸的点击区域。按钮和滚动组件会监听它。  </td></tr>
 <tr class="markdownTableRowEven">
 <td class="markdownTableBodyNone"><a class="el" href="#c-trackballcomponent" title="TrackballComponent">TrackballComponent</a>  </td><td class="markdownTableBodyNone">输入  </td><td class="markdownTableBodyNone">接在 GPIO 引脚上的轨迹球，可用作方向键和 Enter，或用作指针。  </td></tr>
+<tr class="markdownTableRowOdd">
+<td class="markdownTableBodyNone"><a class="el" href="#c-usbkeyboardmousecomponent" title="UsbKeyboardMouseComponent">UsbKeyboardMouseComponent</a>  </td><td class="markdownTableBodyNone">输入  </td><td class="markdownTableBodyNone">插在开发板 USB 口上的键盘和鼠标。  </td></tr>
 </table>
 <h1 class="doxsection"><a class="anchor" id="feature-flags"></a>
 功能开关</h1>
@@ -173,6 +175,8 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('index.html',''
 <td class="markdownTableBodyNone">Trackball  </td><td class="markdownTableBodyNone"><span class="tt">DEKI_FEATURE_INPUT_TRACKBALL</span>  </td><td class="markdownTableBodyNone">开  </td></tr>
 <tr class="markdownTableRowEven">
 <td class="markdownTableBodyNone">GPIO Buttons  </td><td class="markdownTableBodyNone"><span class="tt">DEKI_FEATURE_INPUT_GPIO_BUTTONS</span>  </td><td class="markdownTableBodyNone">开  </td></tr>
+<tr class="markdownTableRowOdd">
+<td class="markdownTableBodyNone">USB Keyboard and Mouse  </td><td class="markdownTableBodyNone"><span class="tt">DEKI_FEATURE_INPUT_USB_KEYBOARD_MOUSE</span>  </td><td class="markdownTableBodyNone">开  </td></tr>
 </table>
 <h1 class="doxsection"><a class="anchor" id="component-reference"></a>
 组件参考</h1>
@@ -260,26 +264,43 @@ TrackballComponent</h2>
 <tr class="markdownTableRowEven">
 <td class="markdownTableBodyNone"><span class="tt">clickActiveLow</span>  </td><td class="markdownTableBodyNone">bool  </td><td class="markdownTableBodyNone"><span class="tt">true</span>  </td><td class="markdownTableBodyNone"></td><td class="markdownTableBodyNone">按下时将引脚拉低（开），或拉高（关）  </td></tr>
 </table>
+<h2 class="doxsection"><a class="anchor" id="c-usbkeyboardmousecomponent"></a>
+UsbKeyboardMouseComponent</h2>
+<p>插在开发板 USB 口上的键盘和鼠标。</p>
+<p>检视器中的名称：USB 键盘和鼠标 · 类别：输入 · 类型：<span class="tt">DekiInput::UsbKeyboardMouseComponent</span></p>
+<table class="markdownTable">
+<tr class="markdownTableHead">
+<th class="markdownTableHeadNone">属性  </th><th class="markdownTableHeadNone">类型  </th><th class="markdownTableHeadNone">默认值  </th><th class="markdownTableHeadNone">约束  </th><th class="markdownTableHeadNone">说明  </th></tr>
+<tr class="markdownTableRowOdd">
+<td class="markdownTableBodyNone"><span class="tt">hubResetPin</span>  </td><td class="markdownTableBodyNone">int32  </td><td class="markdownTableBodyNone"><span class="tt">-1</span>  </td><td class="markdownTableBodyNone">-1 到 54  </td><td class="markdownTableBodyNone">复位开发板上 USB 集线器的 GPIO，低电平复位。没有集线器，或集线器没有复位引脚时为 -1  </td></tr>
+<tr class="markdownTableRowEven">
+<td class="markdownTableBodyNone"><span class="tt">keyboardLayout</span>  </td><td class="markdownTableBodyNone">enum  </td><td class="markdownTableBodyNone"><span class="tt">"UnitedStates"</span>  </td><td class="markdownTableBodyNone"><span class="tt">UnitedStates</span>, <span class="tt">UnitedStatesInternational</span>, <span class="tt">UnitedKingdom</span>, <span class="tt">Spanish</span>, <span class="tt">LatinAmerican</span>, <span class="tt">Portuguese</span>, <span class="tt">Brazilian</span>, <span class="tt">French</span>, <span class="tt">Belgian</span>, <span class="tt">SwissFrench</span>, <span class="tt">CanadianFrench</span>, <span class="tt">German</span>, <span class="tt">SwissGerman</span>, <span class="tt">Italian</span>, <span class="tt">Danish</span>, <span class="tt">Norwegian</span>, <span class="tt">Swedish</span>, <span class="tt">Finnish</span>, <span class="tt">Icelandic</span>, <span class="tt">Polish</span>, <span class="tt">Czech</span>, <span class="tt">Hungarian</span>, <span class="tt">Turkish</span>  </td><td class="markdownTableBodyNone">键盘上印的布局。USB 键盘不会告知自己是哪一种  </td></tr>
+<tr class="markdownTableRowOdd">
+<td class="markdownTableBodyNone"><span class="tt">mouseSpeed</span>  </td><td class="markdownTableBodyNone">float  </td><td class="markdownTableBodyNone"><span class="tt">1</span>  </td><td class="markdownTableBodyNone">0.1 到 10  </td><td class="markdownTableBodyNone">鼠标每移动一步，指针移动的像素数  </td></tr>
+</table>
 <h1 class="doxsection"><a class="anchor" id="changelog"></a>
 更新日志</h1>
 <p>更新日志为英文。</p>
 <h2 class="doxsection"><a class="anchor" id="autotoc_md0"></a>
-0.71.1</h2>
+0.72.0</h2>
 <h2 class="doxsection"><a class="anchor" id="autotoc_md1"></a>
+Added</h2>
+<ul>
+<li><b>USB keyboards and mice</b> (<span class="tt">UsbKeyboardMouseComponent</span>, the <span class="tt">usb_keyboard_mouse</span> feature) on a board whose platform has a USB host driver, the ESP32-P4 first. Keys are held, repeat and type in the layout chosen, one of 23, with AltGr and accents; a mouse is a pointer. A driver implements <span class="tt">IUsbHidHost</span>.</li>
+<li><b>Right click, middle click and the mouse wheel</b> as events: <span class="tt">MouseRightButtonDown</span> / <span class="tt">Up</span>, <span class="tt">MouseMiddleButtonDown</span> / <span class="tt">Up</span> and <span class="tt">MouseWheel</span>, with the steps turned in <span class="tt">InputEvent::wheel</span>, up positive. <span class="tt">MouseButtonDown</span> and <span class="tt">MouseButtonUp</span> stay the left button's, so buttons and colliders do not take a right click for a click.</li>
+<li><b>An Input Collider hears the wheel</b> (<span class="tt">onWheel</span>, <span class="tt">ProcessWheel</span>): the innermost one under the pointer first, then what is around it until one uses the turn. Lists scroll with it.</li>
+<li><b>The editor's Play view sends right click, middle click and the wheel</b>, with an engine that has <span class="tt">deki/HostMouse.h</span>.</li>
+</ul>
+<h2 class="doxsection"><a class="anchor" id="autotoc_md2"></a>
+0.71.1</h2>
+<h2 class="doxsection"><a class="anchor" id="autotoc_md3"></a>
 Added</h2>
 <ul>
 <li><b>GPIO buttons</b> (<span class="tt">GpioButtonComponent</span>, the <span class="tt">gpio_buttons</span> feature, needs deki-gpio): a push button on a GPIO pin as a key, one component per button in a board's boot scene. Debounced, held for as long as the button is, and a button held through boot counts only once it is let go. Tab and Enter run a deki-2d menu with two buttons. The Heltec Vision Master T190 uses it.</li>
 </ul>
-<h2 class="doxsection"><a class="anchor" id="autotoc_md2"></a>
-0.70.0</h2>
-<h2 class="doxsection"><a class="anchor" id="autotoc_md3"></a>
-Added</h2>
-<ul>
-<li><b>Text from a desktop's clipboard</b> (<span class="tt">TypedText.h</span>): an input source sends pasted text as a KeyDown per character, with no key, so a pasted space or line end never acts as Space or Enter.</li>
-</ul>
 <p>更早的版本：<a href="https://github.com/dekiengine/deki-input/blob/master/CHANGELOG.md">CHANGELOG.md</a></p>
 <hr  />
-<p>由包的反射数据生成（引擎 0.71.1）。属性名就是场景文件中使用的键。重命名后会保留别名（<a href="https://github.com/dekiengine/deki-editor/blob/master/COMPATIBILITY.md">兼容性</a>）。 </p>
+<p>由包的反射数据生成（引擎 0.72.0）。属性名就是场景文件中使用的键。重命名后会保留别名（<a href="https://github.com/dekiengine/deki-editor/blob/master/COMPATIBILITY.md">兼容性</a>）。 </p>
 </div></div><!-- PageDoc -->
 <a href="doxygen_crawl.html"></a>
 </div><!-- contents -->

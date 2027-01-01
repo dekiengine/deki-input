@@ -84,7 +84,7 @@ window.addEventListener('load', function () {
  <tbody>
  <tr id="projectrow">
   <td id="projectalign">
-   <div id="projectname">deki-input<span id="projectnumber">&#160;0.71.1</span>
+   <div id="projectname">deki-input<span id="projectnumber">&#160;0.72.0</span>
    </div>
    <div id="projectbrief">Deki 패키지 레퍼런스</div>
   </td>
@@ -142,7 +142,7 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('index.html',''
 <img src="deki-input.png" alt=""/>
 </div>
     <p>입력 디스패치와 충돌 감지. 포인터 / 터치 / 키 이벤트를 관심 있는 컴포넌트에 전달하고, 아날로그 스틱이 가리키는 방향을 읽습니다.</p>
-<p>저장소: <a href="https://github.com/dekiengine/deki-input">github.com/dekiengine/deki-input</a> · 최신 릴리스: 0.71.1 · 엔진 0.70.0 이상 필요</p>
+<p>저장소: <a href="https://github.com/dekiengine/deki-input">github.com/dekiengine/deki-input</a> · 최신 릴리스: 0.72.0 · 엔진 0.72.0 이상 필요</p>
 <p><span class="tt">DekiEditor --packages-add deki-input &lt;project&gt;</span> 또는 패키지 관리자로 설치합니다. 엔진 자체의 컴포넌트와 C++ API는 <a href="https://dekiengine.github.io/docs/ko/">Deki 문서</a>에 있습니다.</p>
 <p>에디터에는 <b>Input</b>(으)로 표시됩니다.</p>
 <h1 class="doxsection"><a class="anchor" id="components"></a>
@@ -158,6 +158,8 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('index.html',''
 <td class="markdownTableBodyNone"><a class="el" href="#c-inputcollider" title="InputCollider">InputCollider</a>  </td><td class="markdownTableBodyNone">입력  </td><td class="markdownTableBodyNone">포인터와 터치용 히트 영역입니다. 버튼과 스크롤이 이 영역의 입력을 받습니다.  </td></tr>
 <tr class="markdownTableRowEven">
 <td class="markdownTableBodyNone"><a class="el" href="#c-trackballcomponent" title="TrackballComponent">TrackballComponent</a>  </td><td class="markdownTableBodyNone">입력  </td><td class="markdownTableBodyNone">GPIO 핀에 연결된 트랙볼을 방향키와 Enter 또는 포인터로 사용합니다.  </td></tr>
+<tr class="markdownTableRowOdd">
+<td class="markdownTableBodyNone"><a class="el" href="#c-usbkeyboardmousecomponent" title="UsbKeyboardMouseComponent">UsbKeyboardMouseComponent</a>  </td><td class="markdownTableBodyNone">입력  </td><td class="markdownTableBodyNone">보드의 USB 포트에 꽂은 키보드와 마우스입니다.  </td></tr>
 </table>
 <h1 class="doxsection"><a class="anchor" id="feature-flags"></a>
 기능 플래그</h1>
@@ -173,6 +175,8 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('index.html',''
 <td class="markdownTableBodyNone">Trackball  </td><td class="markdownTableBodyNone"><span class="tt">DEKI_FEATURE_INPUT_TRACKBALL</span>  </td><td class="markdownTableBodyNone">켜짐  </td></tr>
 <tr class="markdownTableRowEven">
 <td class="markdownTableBodyNone">GPIO Buttons  </td><td class="markdownTableBodyNone"><span class="tt">DEKI_FEATURE_INPUT_GPIO_BUTTONS</span>  </td><td class="markdownTableBodyNone">켜짐  </td></tr>
+<tr class="markdownTableRowOdd">
+<td class="markdownTableBodyNone">USB Keyboard and Mouse  </td><td class="markdownTableBodyNone"><span class="tt">DEKI_FEATURE_INPUT_USB_KEYBOARD_MOUSE</span>  </td><td class="markdownTableBodyNone">켜짐  </td></tr>
 </table>
 <h1 class="doxsection"><a class="anchor" id="component-reference"></a>
 컴포넌트 레퍼런스</h1>
@@ -260,26 +264,43 @@ TrackballComponent</h2>
 <tr class="markdownTableRowEven">
 <td class="markdownTableBodyNone"><span class="tt">clickActiveLow</span>  </td><td class="markdownTableBodyNone">bool  </td><td class="markdownTableBodyNone"><span class="tt">true</span>  </td><td class="markdownTableBodyNone"></td><td class="markdownTableBodyNone">누를 때 클릭이 핀을 Low로 당기는지(켜기), High로 당기는지(끄기) 지정합니다  </td></tr>
 </table>
+<h2 class="doxsection"><a class="anchor" id="c-usbkeyboardmousecomponent"></a>
+UsbKeyboardMouseComponent</h2>
+<p>보드의 USB 포트에 꽂은 키보드와 마우스입니다.</p>
+<p>인스펙터 이름: USB 키보드와 마우스 · 카테고리: 입력 · 유형: <span class="tt">DekiInput::UsbKeyboardMouseComponent</span></p>
+<table class="markdownTable">
+<tr class="markdownTableHead">
+<th class="markdownTableHeadNone">속성  </th><th class="markdownTableHeadNone">유형  </th><th class="markdownTableHeadNone">기본값  </th><th class="markdownTableHeadNone">제약  </th><th class="markdownTableHeadNone">설명  </th></tr>
+<tr class="markdownTableRowOdd">
+<td class="markdownTableBodyNone"><span class="tt">hubResetPin</span>  </td><td class="markdownTableBodyNone">int32  </td><td class="markdownTableBodyNone"><span class="tt">-1</span>  </td><td class="markdownTableBodyNone">-1~54  </td><td class="markdownTableBodyNone">보드의 USB 허브를 리셋하는 GPIO입니다. Low일 때 리셋됩니다. 허브가 없거나 허브에 리셋 핀이 없는 보드는 -1입니다  </td></tr>
+<tr class="markdownTableRowEven">
+<td class="markdownTableBodyNone"><span class="tt">keyboardLayout</span>  </td><td class="markdownTableBodyNone">enum  </td><td class="markdownTableBodyNone"><span class="tt">"UnitedStates"</span>  </td><td class="markdownTableBodyNone"><span class="tt">UnitedStates</span>, <span class="tt">UnitedStatesInternational</span>, <span class="tt">UnitedKingdom</span>, <span class="tt">Spanish</span>, <span class="tt">LatinAmerican</span>, <span class="tt">Portuguese</span>, <span class="tt">Brazilian</span>, <span class="tt">French</span>, <span class="tt">Belgian</span>, <span class="tt">SwissFrench</span>, <span class="tt">CanadianFrench</span>, <span class="tt">German</span>, <span class="tt">SwissGerman</span>, <span class="tt">Italian</span>, <span class="tt">Danish</span>, <span class="tt">Norwegian</span>, <span class="tt">Swedish</span>, <span class="tt">Finnish</span>, <span class="tt">Icelandic</span>, <span class="tt">Polish</span>, <span class="tt">Czech</span>, <span class="tt">Hungarian</span>, <span class="tt">Turkish</span>  </td><td class="markdownTableBodyNone">키보드에 인쇄된 배열입니다. USB 키보드는 어떤 배열인지 알려 주지 않습니다  </td></tr>
+<tr class="markdownTableRowOdd">
+<td class="markdownTableBodyNone"><span class="tt">mouseSpeed</span>  </td><td class="markdownTableBodyNone">float  </td><td class="markdownTableBodyNone"><span class="tt">1</span>  </td><td class="markdownTableBodyNone">0.1~10  </td><td class="markdownTableBodyNone">마우스가 한 단계 움직일 때 포인터가 움직이는 픽셀 수입니다  </td></tr>
+</table>
 <h1 class="doxsection"><a class="anchor" id="changelog"></a>
 변경 내역</h1>
 <p>변경 내역은 영어로 되어 있습니다.</p>
 <h2 class="doxsection"><a class="anchor" id="autotoc_md0"></a>
-0.71.1</h2>
+0.72.0</h2>
 <h2 class="doxsection"><a class="anchor" id="autotoc_md1"></a>
+Added</h2>
+<ul>
+<li><b>USB keyboards and mice</b> (<span class="tt">UsbKeyboardMouseComponent</span>, the <span class="tt">usb_keyboard_mouse</span> feature) on a board whose platform has a USB host driver, the ESP32-P4 first. Keys are held, repeat and type in the layout chosen, one of 23, with AltGr and accents; a mouse is a pointer. A driver implements <span class="tt">IUsbHidHost</span>.</li>
+<li><b>Right click, middle click and the mouse wheel</b> as events: <span class="tt">MouseRightButtonDown</span> / <span class="tt">Up</span>, <span class="tt">MouseMiddleButtonDown</span> / <span class="tt">Up</span> and <span class="tt">MouseWheel</span>, with the steps turned in <span class="tt">InputEvent::wheel</span>, up positive. <span class="tt">MouseButtonDown</span> and <span class="tt">MouseButtonUp</span> stay the left button's, so buttons and colliders do not take a right click for a click.</li>
+<li><b>An Input Collider hears the wheel</b> (<span class="tt">onWheel</span>, <span class="tt">ProcessWheel</span>): the innermost one under the pointer first, then what is around it until one uses the turn. Lists scroll with it.</li>
+<li><b>The editor's Play view sends right click, middle click and the wheel</b>, with an engine that has <span class="tt">deki/HostMouse.h</span>.</li>
+</ul>
+<h2 class="doxsection"><a class="anchor" id="autotoc_md2"></a>
+0.71.1</h2>
+<h2 class="doxsection"><a class="anchor" id="autotoc_md3"></a>
 Added</h2>
 <ul>
 <li><b>GPIO buttons</b> (<span class="tt">GpioButtonComponent</span>, the <span class="tt">gpio_buttons</span> feature, needs deki-gpio): a push button on a GPIO pin as a key, one component per button in a board's boot scene. Debounced, held for as long as the button is, and a button held through boot counts only once it is let go. Tab and Enter run a deki-2d menu with two buttons. The Heltec Vision Master T190 uses it.</li>
 </ul>
-<h2 class="doxsection"><a class="anchor" id="autotoc_md2"></a>
-0.70.0</h2>
-<h2 class="doxsection"><a class="anchor" id="autotoc_md3"></a>
-Added</h2>
-<ul>
-<li><b>Text from a desktop's clipboard</b> (<span class="tt">TypedText.h</span>): an input source sends pasted text as a KeyDown per character, with no key, so a pasted space or line end never acts as Space or Enter.</li>
-</ul>
 <p>이전 릴리스: <a href="https://github.com/dekiengine/deki-input/blob/master/CHANGELOG.md">CHANGELOG.md</a></p>
 <hr  />
-<p>패키지의 리플렉션 데이터에서 생성했습니다(엔진 0.71.1). 속성 이름은 씬 파일에서 쓰는 키입니다. 이름을 바꿔도 별칭이 유지됩니다(<a href="https://github.com/dekiengine/deki-editor/blob/master/COMPATIBILITY.md">호환성</a>). </p>
+<p>패키지의 리플렉션 데이터에서 생성했습니다(엔진 0.72.0). 속성 이름은 씬 파일에서 쓰는 키입니다. 이름을 바꿔도 별칭이 유지됩니다(<a href="https://github.com/dekiengine/deki-editor/blob/master/COMPATIBILITY.md">호환성</a>). </p>
 </div></div><!-- PageDoc -->
 <a href="doxygen_crawl.html"></a>
 </div><!-- contents -->

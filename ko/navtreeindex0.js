@@ -9,6 +9,7 @@ var NAVTREEINDEX0 =
 "index.html#c-i2ckeyboardcomponent":[2,1],
 "index.html#c-inputcollider":[2,2],
 "index.html#c-trackballcomponent":[2,3],
+"index.html#c-usbkeyboardmousecomponent":[2,4],
 "index.html#changelog":[3],
 "index.html#component-reference":[2],
 "index.html#components":[0],
